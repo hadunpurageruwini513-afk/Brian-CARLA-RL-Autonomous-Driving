@@ -1,0 +1,242 @@
+diff --git a/simulation/settings.py b/simulation/settings.py
+--- a/simulation/settings.py
++++ b/simulation/settings.py
+@@ -16,8 +16,8 @@ CAR_NAME = 'model3'
+ EPISODE_LENGTH = 120
+ NUMBER_OF_VEHICLES = 30
+-NUMBER_OF_PEDESTRIAN = 10
++NUMBER_OF_PEDESTRIAN = int(os.environ.get('CARLA_NUMBER_OF_PEDESTRIANS', '0'))
+ CONTINUOUS_ACTION = True
+-VISUAL_DISPLAY = os.environ.get('CARLA_VISUAL_DISPLAY', '1') == '1'
++VISUAL_DISPLAY = os.environ.get('CARLA_VISUAL_DISPLAY', '0') == '1'
+ 
+ 
+ RGB_CAMERA = 'sensor.camera.rgb'
+diff --git a/networks/on_policy/ppo/ppo.py b/networks/on_policy/ppo/ppo.py
+--- a/networks/on_policy/ppo/ppo.py
++++ b/networks/on_policy/ppo/ppo.py
+@@ -15,7 +15,7 @@ class ActorCritic(nn.Module):
+         
+         # Create our variable for the matrix.
+         # Note that I chose 0.2 for stdev arbitrarily.
+-        self.cov_var = torch.full((self.action_dim,), action_std_init)
++        self.cov_var = torch.full((self.action_dim,), action_std_init * action_std_init)
+ 
+         # Create the covariance matrix
+         self.cov_mat = torch.diag(self.cov_var).unsqueeze(dim=0)
+@@ -45,15 +45,16 @@ class ActorCritic(nn.Module):
+         raise NotImplementedError
+     
+     def set_action_std(self, new_action_std):
+-        self.cov_var = torch.full((self.action_dim,), new_action_std)
++        self.cov_var = torch.full((self.action_dim,), new_action_std * new_action_std)
++        self.cov_mat = torch.diag(self.cov_var).unsqueeze(dim=0)
+ 
+ 
+     def get_value(self, obs):
+         if isinstance(obs, np.ndarray):
+             obs = torch.tensor(obs, dtype=torch.float)
+         return self.critic(obs)
+     
+-    def get_action_and_log_prob(self, obs):
++    def get_action_and_log_prob(self, obs, deterministic=False):
+         # Query the actor network for a mean action.
+         # Same thing as calling self.actor.forward(obs)
+         
+@@ -62,7 +63,7 @@ class ActorCritic(nn.Module):
+         # Create our Multivariate Normal Distribution
+         dist = MultivariateNormal(mean, self.cov_mat)
+         # Sample an action from the distribution and get its log prob
+-        action = dist.sample()
++        action = mean if deterministic else dist.sample()
+         log_prob = dist.log_prob(action)
+         
+         # Return the sampled action and the log prob of that action
+diff --git a/networks/on_policy/ppo/agent.py b/networks/on_policy/ppo/agent.py
+--- a/networks/on_policy/ppo/agent.py
++++ b/networks/on_policy/ppo/agent.py
+@@ -48,7 +48,9 @@ class PPOAgent(object):
+         with torch.no_grad():
+             if isinstance(obs, np.ndarray):
+                 obs = torch.tensor(obs, dtype=torch.float)
+-            action, logprob = self.old_policy.get_action_and_log_prob(obs.to(device))
++            action, logprob = self.old_policy.get_action_and_log_prob(
++                obs.to(device), deterministic=not train
++            )
+         if train:
+             self.memory.observation.append(obs.to(device))
+             self.memory.actions.append(action)
+diff --git a/continuous_driver.py b/continuous_driver.py
+--- a/continuous_driver.py
++++ b/continuous_driver.py
+@@ -91,10 +91,7 @@ def runner():
+     torch.manual_seed(args.seed)
+     torch.backends.cudnn.deterministic = args.torch_deterministic
+ 
+-    
+-    action_std_decay_rate = 0.05
+-    min_action_std = 0.05   
+-    action_std_decay_freq = 5e5
++    action_std_switch_timestep = int(1e6)
+     timestep = 0
+     episode = 0
+     cumulative_score = 0
+@@ -166,8 +163,9 @@ def runner():
+                     timestep +=1
+                     current_ep_reward += reward
+                     
+-                    if timestep % action_std_decay_freq == 0:
+-                        action_std_init =  agent.decay_action_std(action_std_decay_rate, min_action_std)
++                    if timestep >= action_std_switch_timestep and action_std_init != 0.1:
++                        action_std_init = 0.1
++                        agent.set_action_std(action_std_init)
+ 
+                     if timestep == total_timesteps -1:
+                         agent.chkpt_save()
+@@ -222,8 +220,8 @@ def runner():
+                     writer.add_scalar("Episodic Reward/episode", scores[-1], episode)
+                     writer.add_scalar("Cumulative Reward/info", cumulative_score, episode)
+                     writer.add_scalar("Cumulative Reward/(t)", cumulative_score, timestep)
+-                    writer.add_scalar("Average Episodic Reward/info", np.mean(scores[-5]), episode)
+-                    writer.add_scalar("Average Reward/(t)", np.mean(scores[-5]), timestep)
++                    writer.add_scalar("Average Episodic Reward/info", np.mean(scores[-5:]), episode)
++                    writer.add_scalar("Average Reward/(t)", np.mean(scores[-5:]), timestep)
+                     writer.add_scalar("Episode Length (s)/info", np.mean(episodic_length), episode)
+                     writer.add_scalar("Reward/(t)", current_ep_reward, timestep)
+                     writer.add_scalar("Average Deviation from Center/episode", deviation_from_center/5, episode)
+diff --git a/simulation/environment.py b/simulation/environment.py
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -1,4 +1,6 @@
+ import time
++import json
++import os
+ import random
+ import numpy as np
+ import pygame
+@@ -27,7 +29,9 @@ class CarlaEnvironment():
+         self.checkpoint_frequency = checkpoint_frequency
+         self.route_waypoints = None
+         self.town = town
++        self.paper_protocol = os.environ.get('CARLA_PAPER_PROTOCOL', '1') == '1'
++        self.route_laps = int(os.environ.get('CARLA_ROUTE_LAPS', '3')) if self.paper_protocol else 1
+         
+         # Objects to be kept alive
+         self.camera_obj = None
+         self.env_camera_obj = None
+@@ -39,8 +43,42 @@ class CarlaEnvironment():
+         self.actor_list = list()
+         self.walker_list = list()
+         self.create_pedestrians()
+ 
+ 
++    def _load_paper_route(self):
++        route_file = os.environ.get('CARLA_ROUTE_FILE')
++        if route_file is None:
++            project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++            route_file = os.path.join(project_root, 'reproduction', 'routes', 'route-cycles.json')
++        with open(route_file, 'r') as handle:
++            data = json.load(handle)
++        records = data['towns'][self.town]['cycle']['waypoints']
++        route = []
++        for record in records:
++            # XODR coordinates disambiguate overlapping junction geometry.
++            waypoint = self.map.get_waypoint_xodr(
++                int(record['road_id']),
++                int(record['lane_id']),
++                float(record['s']),
++            )
++            if waypoint is None:
++                raise RuntimeError('OpenDRIVE waypoint not found for {}: {}'.format(self.town, record))
++            expected = (int(record['road_id']), int(record['section_id']), int(record['lane_id']))
++            actual = (int(waypoint.road_id), int(waypoint.section_id), int(waypoint.lane_id))
++            if actual != expected or waypoint.transform.location.distance(carla.Location(x=float(record['x']), y=float(record['y']), z=float(record['z']))) > 0.25:
++                raise RuntimeError(
++                    'Route waypoint mismatch for {}: expected={} actual={}'.format(
++                        self.town, expected, actual
++                    )
++                )
++            route.append(waypoint)
++        if len(route) < 2:
++            raise RuntimeError('Paper route is empty for {}'.format(self.town))
++        closure = route[-1].transform.location.distance(route[0].transform.location)
++        if closure > 1.5:
++            raise RuntimeError('Paper route is not closed for {}: {:.3f}m'.format(self.town, closure))
++        return route
++
+ 
+     # A reset function for reseting our environment.
+     def reset(self):
+@@ -108,27 +146,31 @@ class CarlaEnvironment():
+ 
+ 
+             if self.fresh_start:
+                 self.current_waypoint_index = 0
+-                # Waypoint nearby angle and distance from it
+-                self.route_waypoints = list()
+-                self.waypoint = self.map.get_waypoint(self.vehicle.get_location(), project_to_road=True, lane_type=(carla.LaneType.Driving))
+-                current_waypoint = self.waypoint
+-                self.route_waypoints.append(current_waypoint)
+-                for x in range(self.total_distance):
+-                    if self.town == "Town07":
+-                        if x < 650:
+-                            next_waypoint = current_waypoint.next(1.0)[0]
+-                        else:
+-                            next_waypoint = current_waypoint.next(1.0)[-1]
+-                    elif self.town == "Town02":
+-                        if x < 650:
+-                            next_waypoint = current_waypoint.next(1.0)[-1]
+-                        else:
+-                            next_waypoint = current_waypoint.next(1.0)[0]
+-                    else:
+-                        next_waypoint = current_waypoint.next(1.0)[0]
+-                    self.route_waypoints.append(next_waypoint)
+-                    current_waypoint = next_waypoint
++                if self.paper_protocol:
++                    self.route_waypoints = self._load_paper_route()
++                    self.total_distance = len(self.route_waypoints) - 1
++                else:
++                    # Waypoint nearby angle and distance from it
++                    self.route_waypoints = list()
++                    self.waypoint = self.map.get_waypoint(self.vehicle.get_location(), project_to_road=True, lane_type=(carla.LaneType.Driving))
++                    current_waypoint = self.waypoint
++                    self.route_waypoints.append(current_waypoint)
++                    for x in range(self.total_distance):
++                        if self.town == "Town07":
++                            if x < 650:
++                                next_waypoint = current_waypoint.next(1.0)[0]
++                            else:
++                                next_waypoint = current_waypoint.next(1.0)[-1]
++                        elif self.town == "Town02":
++                            if x < 650:
++                                next_waypoint = current_waypoint.next(1.0)[-1]
++                            else:
++                                next_waypoint = current_waypoint.next(1.0)[0]
++                        else:
++                            next_waypoint = current_waypoint.next(1.0)[0]
++                        self.route_waypoints.append(next_waypoint)
++                        current_waypoint = next_waypoint
+             else:
+                 # Teleport vehicle to last checkpoint
+                 waypoint = self.route_waypoints[self.checkpoint_waypoint_index % len(self.route_waypoints)]
+@@ -271,7 +313,8 @@ class CarlaEnvironment():
+ 
+             if self.timesteps >= 7500:
+                 done = True
+-            elif self.current_waypoint_index >= len(self.route_waypoints) - 2:
++            route_target_index = self.route_laps * len(self.route_waypoints) - 2
++            if self.current_waypoint_index >= route_target_index:
+                 done = True
+                 self.fresh_start = True
+                 if self.checkpoint_frequency is not None:
+diff --git a/encoder_init.py b/encoder_init.py
+--- a/encoder_init.py
++++ b/encoder_init.py
+@@ -21,6 +21,6 @@ class EncodeState():
+     
+     def process(self, observation):
+-        image_obs = torch.tensor(observation[0], dtype=torch.float).to(self.device)
++        image_obs = torch.tensor(observation[0], dtype=torch.float).to(self.device) / 255.0
+         image_obs = image_obs.unsqueeze(0)
+         image_obs = image_obs.permute(0,3,2,1)
+         image_obs = self.conv_encoder(image_obs)

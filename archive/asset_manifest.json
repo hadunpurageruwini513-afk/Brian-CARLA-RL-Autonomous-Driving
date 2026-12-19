@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "gate": "G1",
+  "target_mode": "A0-modern",
+  "generated_at_local": "2026-10-05T06:17:00+08:00",
+  "workspace": {
+    "path": "PROJECT_ROOT",
+    "git_checkout_detected": false,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.14.2",
+    "pillow_version": "12.3.0",
+    "opencv_available": false,
+    "opencv_note": "cv2 import failed in the audit environment; PIL was used for decode validation."
+  },
+  "route_audit": {
+    "search": "recursive workspace search for route-cycles.json",
+    "files_found": 1,
+    "files": [
+      {
+        "path": "tmp/strict-paper/route-cycles.json",
+        "size_bytes": 718300,
+        "sha256": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+        "expected_sha256": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+        "sha256_matches_expected": true,
+        "json_valid": true,
+        "client_version": "0.9.8",
+        "server_version": "0.9.8",
+        "towns": [
+          {
+            "town": "Town02",
+            "map_name": "Town02",
+            "waypoint_count": 1079,
+            "declared_full_waypoints": 1079,
+            "closure_distance_m": 0.6395271736991863,
+            "close_distance_threshold_m": 1.5,
+            "search_found": true,
+            "is_closed_loop": true,
+            "closure_test": "search.found == true and closure_distance_m <= parameters.close_distance_m"
+          },
+          {
+            "town": "Town07",
+            "map_name": "Town07",
+            "waypoint_count": 1150,
+            "declared_full_waypoints": 1150,
+            "closure_distance_m": 0.014165111735555892,
+            "close_distance_threshold_m": 1.5,
+            "search_found": true,
+            "is_closed_loop": true,
+            "closure_test": "search.found == true and closure_distance_m <= parameters.close_distance_m"
+          }
+        ],
+        "total_waypoints": 2229,
+        "all_cycles_closed": true
+      }
+    ],
+    "status": "PASS"
+  },
+  "vae_candidate_audit": {
+    "search_roots": [
+      "autoencoder/model",
+      ".codex-*",
+      "reproduction"
+    ],
+    "extensions": [
+      ".pth",
+      ".pt"
+    ],
+    "candidate_count": 7,
+    "candidates": [
+      {
+        "path": "autoencoder/model/current/var_autoencoder.pth",
+        "size_bytes": 80298425,
+        "sha256": "0261521262795c201b13e20ba5bd468e00304086d085c83aad07978bf47a6ff6"
+      },
+      {
+        "path": "autoencoder/model/current/var_encoder_model.pth",
+        "size_bytes": 40330013,
+        "sha256": "912285821a57e7ede44a02c61825a7f555ff081d97762cbbcae29882ac219d3f"
+      },
+      {
+        "path": "autoencoder/model/decoder_model.pth",
+        "size_bytes": 39967297,
+        "sha256": "7bf7eb4896e8494c316f6ecc0aa0b7ed83074bae1cf1d788ad2443da58233a72"
+      },
+      {
+        "path": "autoencoder/model/previous/var_autoencoder.pth",
+        "size_bytes": 80302231,
+        "sha256": "56ce75781587f9e91cd399b003f1be153e14047591fe3f160af11c162bd0f538"
+      },
+      {
+        "path": "autoencoder/model/previous/var_encoder_model.pth",
+        "size_bytes": 40330107,
+        "sha256": "de10adbb397577752aad9326d4debef71f28ad2c16ccfb3831bd12457abc43bf"
+      },
+      {
+        "path": "autoencoder/model/var_autoencoder.pth",
+        "size_bytes": 80298425,
+        "sha256": "8fccb19498bcce295b12d886fd23015f7d53a89cc72cfd568f0876c08c3b6bc1"
+      },
+      {
+        "path": "autoencoder/model/var_encoder_model.pth",
+        "size_bytes": 40330013,
+        "sha256": "6e765f9e373451b26072f2aea903841951547ff81cbebc7dccadd2ce4b64a4a4"
+      }
+    ],
+    "historical_a0_weight": {
+      "expected_sha256": "e4235d63abad34730babb69e5393f916ae6b7ab69c720279b98179b563ed3525",
+      "present": false,
+      "matching_paths": [],
+      "status": "MISSING"
+    },
+    "status": "PARTIAL"
+  },
+  "dataset_audit": {
+    "count_method": "recursive Path.rglob file count",
+    "decode_library": "Pillow",
+    "splits": {
+      "train": {
+        "path": "autoencoder/dataset/train",
+        "exists": true,
+        "file_count_recursive": 12000,
+        "sample_policy": "first 5 files by case-insensitive relative-path sort, recursive",
+        "sample_count": 5,
+        "all_samples_decode_ok": true,
+        "samples": [
+          {
+            "path": "autoencoder/dataset/train/class1/001017.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/train/class1/001032.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/train/class1/001047.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/train/class1/001122.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/train/class1/001137.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          }
+        ]
+      },
+      "test": {
+        "path": "autoencoder/dataset/test",
+        "exists": true,
+        "file_count_recursive": 2000,
+        "sample_policy": "first 5 files by case-insensitive relative-path sort, recursive",
+        "sample_count": 5,
+        "all_samples_decode_ok": true,
+        "samples": [
+          {
+            "path": "autoencoder/dataset/test/class1/000912.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/test/class1/000927.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/test/class1/000942.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/test/class1/000957.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          },
+          {
+            "path": "autoencoder/dataset/test/class1/000972.png",
+            "decode_ok": true,
+            "decoder": "PIL.Image.verify+load",
+            "format": "PNG",
+            "width": 160,
+            "height": 80,
+            "mode": "RGBA",
+            "channels": 4
+          }
+        ]
+      }
+    },
+    "status": "PASS"
+  },
+  "recorder_audit": {
+    "path": ".codex-tmp/record_best_checkpoint_demo.py",
+    "exists": true,
+    "size_bytes": 12694,
+    "sha256": "beaa5e6bf65efd9080ecd4310a8bdc1c1914ae1c21dbf38c7b14ea52cd345de2",
+    "expected_sha256": "beaa5e6bf65efd9080ecd4310a8bdc1c1914ae1c21dbf38c7b14ea52cd345de2",
+    "sha256_matches_expected": true,
+    "status": "PASS"
+  },
+  "historical_baseline": {
+    "name": "A0 checkpoint (L03)",
+    "status": "UNRECOVERABLE"
+  },
+  "gate_assessment": {
+    "status": "PARTIAL",
+    "criteria": {
+      "route_assets_valid_and_historical_hash_matched": true,
+      "dataset_samples_decodable": true,
+      "recorder_historical_hash_matched": true,
+      "historical_a0_vae_weight_present": false,
+      "historical_a0_checkpoint_l03_recoverable": false
+    },
+    "reason": "Required historical A0 VAE weight is missing and the A0 checkpoint (L03) is UNRECOVERABLE; usable local route, dataset, recorder, and alternative VAE candidates were still audited."
+  }
+}

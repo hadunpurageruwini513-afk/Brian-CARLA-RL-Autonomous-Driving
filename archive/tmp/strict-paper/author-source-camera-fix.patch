@@ -1,0 +1,230 @@
+diff --git a/encoder_init.py b/encoder_init.py
+index 52538a85e..7ae36c463 100644
+--- a/encoder_init.py
++++ b/encoder_init.py
+@@ -2,6 +2,16 @@ import sys
+ import torch
+ from autoencoder.encoder import VariationalEncoder
+ 
++
++def rgb_hwc_to_chw_tensor(image, device):
++    tensor = torch.as_tensor(image, dtype=torch.float32, device=device)
++    if tensor.ndim != 3 or tensor.shape[-1] != 3:
++        raise ValueError(
++            "expected RGB HWC image, got shape {}".format(tuple(tensor.shape))
++        )
++    return tensor.permute(2, 0, 1).unsqueeze(0) / 255.0
++
++
+ class EncodeState():
+     def __init__(self, latent_dim):
+         self.latent_dim = latent_dim
+@@ -19,9 +29,7 @@ class EncodeState():
+             sys.exit()
+     
+     def process(self, observation):
+-        image_obs = torch.tensor(observation[0], dtype=torch.float).to(self.device)
+-        image_obs = image_obs.unsqueeze(0)
+-        image_obs = image_obs.permute(0,3,2,1)
++        image_obs = rgb_hwc_to_chw_tensor(observation[0], self.device)
+         image_obs = self.conv_encoder(image_obs)
+         navigation_obs = torch.tensor(observation[1], dtype=torch.float).to(self.device)
+         observation = torch.cat((image_obs.view(-1), navigation_obs), -1)
+diff --git a/networks/on_policy/ppo/ppo.py b/networks/on_policy/ppo/ppo.py
+index 3c1b9939b..f70957cda 100644
+--- a/networks/on_policy/ppo/ppo.py
++++ b/networks/on_policy/ppo/ppo.py
+@@ -16,7 +16,7 @@ class ActorCritic(nn.Module):
+         
+         # Create our variable for the matrix.
+         # Note that I chose 0.2 for stdev arbitrarily.
+-        self.cov_var = torch.full((self.action_dim,), action_std_init)
++        self.cov_var = torch.full((self.action_dim,), action_std_init * action_std_init)
+ 
+         # Create the covariance matrix
+         self.cov_mat = torch.diag(self.cov_var).unsqueeze(dim=0)
+@@ -48,7 +48,8 @@ class ActorCritic(nn.Module):
+         raise NotImplementedError
+     
+     def set_action_std(self, new_action_std):
+-        self.cov_var = torch.full((self.action_dim,), new_action_std)
++        self.cov_var = torch.full((self.action_dim,), new_action_std * new_action_std)
++        self.cov_mat = torch.diag(self.cov_var).unsqueeze(dim=0)
+ 
+ 
+     def get_value(self, obs):
+diff --git a/simulation/connection.py b/simulation/connection.py
+index ead2985e6..0d5f62a4a 100644
+--- a/simulation/connection.py
++++ b/simulation/connection.py
+@@ -3,10 +3,14 @@ import sys
+ import glob
+ 
+ try:
+-    sys.path.append(glob.glob('./carla/carla-*%d.%d-%s.egg' % (
+-        sys.version_info.major,
+-        sys.version_info.minor,
+-        'win-amd64' if os.name == 'nt' else 'linux-x86_64'))[0])
++    configured_egg = os.environ.get('CARLA_EGG_PATH')
++    if configured_egg:
++        sys.path.insert(0, configured_egg)
++    else:
++        sys.path.append(glob.glob('./carla/carla-*%d.%d-%s.egg' % (
++            sys.version_info.major,
++            sys.version_info.minor,
++            'win-amd64' if os.name == 'nt' else 'linux-x86_64'))[0])
+ except IndexError:
+     print('Couldn\'t import Carla egg properly')
+ 
+diff --git a/simulation/environment.py b/simulation/environment.py
+index cfe6ad2d6..66b573ed8 100644
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -121,7 +121,13 @@ class CarlaEnvironment():
+                 self.vehicle.set_transform(transform)
+                 self.current_waypoint_index = self.checkpoint_waypoint_index
+ 
+-            self.navigation_obs = np.array([self.throttle, self.velocity, self.previous_steer, self.distance_from_center, self.angle])
++            self.navigation_obs = np.array([
++                self.throttle,
++                self.velocity / self.target_speed,
++                self.previous_steer,
++                self.distance_from_center / self.max_distance_from_center,
++                self.angle / np.deg2rad(20),
++            ], dtype=np.float32)
+ 
+                         
+             time.sleep(0.5)
+@@ -220,11 +226,19 @@ class CarlaEnvironment():
+             self.current_waypoint = self.route_waypoints[ self.current_waypoint_index    % len(self.route_waypoints)]
+             self.next_waypoint = self.route_waypoints[(self.current_waypoint_index+1) % len(self.route_waypoints)]
+             self.distance_from_center = self.distance_to_line(self.vector(self.current_waypoint.transform.location),self.vector(self.next_waypoint.transform.location),self.vector(self.location))
++            signed_distance_from_center = self.signed_distance_to_line(
++                self.vector(self.current_waypoint.transform.location),
++                self.vector(self.next_waypoint.transform.location),
++                self.vector(self.location),
++            )
+             self.center_lane_deviation += self.distance_from_center
+ 
+             # Get angle difference between closest waypoint and vehicle forward vector
+-            fwd    = self.vector(self.vehicle.get_velocity())
++            fwd = self.vector(
++                self.vehicle.get_transform().rotation.get_forward_vector()
++            )
+             wp_fwd = self.vector(self.current_waypoint.transform.rotation.get_forward_vector())
+             self.angle  = self.angle_diff(fwd, wp_fwd)
+ 
+@@ -283,11 +295,14 @@ class CarlaEnvironment():
+                 time.sleep(0.0001)
+ 
+             self.image_obs = self.camera_obj.front_camera.pop(-1)
+-            normalized_velocity = self.velocity/self.target_speed
+-            normalized_distance_from_center = self.distance_from_center / self.max_distance_from_center
+-            normalized_angle = abs(self.angle / np.deg2rad(20))
+-            self.navigation_obs = np.array([self.throttle, self.velocity, normalized_velocity, normalized_distance_from_center, normalized_angle])
++            self.navigation_obs = np.array([
++                self.throttle,
++                self.velocity / self.target_speed,
++                self.previous_steer,
++                signed_distance_from_center / self.max_distance_from_center,
++                self.angle / np.deg2rad(20),
++            ], dtype=np.float32)
+             
+             # Remove everything that has been spawned in the env
+             if done:
+@@ -434,6 +448,17 @@ class CarlaEnvironment():
+             return np.linalg.norm(p - A)
+         return num / denom
+ 
++    def signed_distance_to_line(self, A, B, p):
++        segment = B - A
++        denominator = np.linalg.norm(segment)
++        if np.isclose(denominator, 0):
++            return 0.0
++        offset = p - A
++        distance = np.linalg.norm(np.cross(segment, A - p)) / denominator
++        cross_z = segment[0] * offset[1] - segment[1] * offset[0]
++        if np.isclose(cross_z, 0):
++            return 0.0
++        return float(np.copysign(distance, cross_z))
++
+ 
+     def vector(self, v):
+         if isinstance(v, carla.Location) or isinstance(v, carla.Vector3D):
+diff --git a/simulation/sensors.py b/simulation/sensors.py
+index b033337a5..97a0caa93 100644
+--- a/simulation/sensors.py
++++ b/simulation/sensors.py
+@@ -6,6 +6,21 @@ from simulation.connection import carla
+ from simulation.settings import RGB_CAMERA, SSC_CAMERA
+ 
+ 
++def carla_bgra_image_to_rgb_array(image):
++    """Decode CARLA BGRA bytes without changing pixel coordinates."""
++    array = np.frombuffer(image.raw_data, dtype=np.uint8)
++    expected = int(image.height) * int(image.width) * 4
++    if array.size != expected:
++        raise ValueError(
++            "CARLA image buffer size mismatch: expected={} actual={}".format(
++                expected, array.size
++            )
++        )
++    bgra = array.reshape((int(image.height), int(image.width), 4))
++    # CARLA raw_data is BGRA; the VAE dataset is stored as RGB PNG.
++    return bgra[:, :, :3][:, :, ::-1].copy()
++
++
+ # ---------------------------------------------------------------------|
+ # ------------------------------- CAMERA |
+ # ---------------------------------------------------------------------|
+@@ -38,10 +53,7 @@ class CameraSensor():
+         if not self:
+             return
+         image.convert(carla.ColorConverter.CityScapesPalette)
+-        placeholder = np.frombuffer(image.raw_data, dtype=np.dtype("uint8"))
+-        placeholder1 = placeholder.reshape((image.width, image.height, 4))
+-        target = placeholder1[:, :, :3]
+-        self.front_camera.append(target)#/255.0)
++        self.front_camera.append(carla_bgra_image_to_rgb_array(image))
+ 
+ 
+ # ---------------------------------------------------------------------|
+@@ -78,10 +90,7 @@ class CameraSensorEnv:
+         self = weak_self()
+         if not self:
+             return
+-        array = np.frombuffer(image.raw_data, dtype=np.dtype("uint8"))
+-        placeholder1 = array.reshape((image.width, image.height, 4))
+-        placeholder2 = placeholder1[:, :, :3]
+-        placeholder2 = placeholder2[:, :, ::-1]
++        placeholder2 = carla_bgra_image_to_rgb_array(image)
+         self.surface = pygame.surfarray.make_surface(placeholder2.swapaxes(0, 1))
+         self.display.blit(self.surface, (0, 0))
+         pygame.display.flip()
+diff --git a/simulation/settings.py b/simulation/settings.py
+index af2605363..a89a5acd4 100644
+--- a/simulation/settings.py
++++ b/simulation/settings.py
+@@ -7,6 +7,8 @@
+ Names of the parameters are self-explanatory therefore elimating the use of further comments.
+ '''
+ 
++import os
++
+ 
+ HOST = "localhost"
+ PORT = 2000
+@@ -14,10 +16,10 @@ TIMEOUT = 20.0
+ 
+ CAR_NAME = 'model3'
+ EPISODE_LENGTH = 120
+-NUMBER_OF_VEHICLES = 30
+-NUMBER_OF_PEDESTRIAN = 10
++NUMBER_OF_VEHICLES = int(os.environ.get('CARLA_NUMBER_OF_VEHICLES', '0'))
++NUMBER_OF_PEDESTRIAN = int(os.environ.get('CARLA_NUMBER_OF_PEDESTRIANS', '0'))
+ CONTINUOUS_ACTION = True
+-VISUAL_DISPLAY = True
++VISUAL_DISPLAY = os.environ.get('CARLA_VISUAL_DISPLAY', '0') == '1'
+ 
+ 
+ RGB_CAMERA = 'sensor.camera.rgb'

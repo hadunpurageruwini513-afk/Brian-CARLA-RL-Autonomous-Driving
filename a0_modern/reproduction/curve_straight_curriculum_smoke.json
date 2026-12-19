@@ -1,0 +1,11 @@
+{
+  "format": "town07-ppo-curve-straight-curriculum-v1",
+  "route_sha256": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+  "curve_stage_steps": 1,
+  "curve_segments": [
+    {"name": "smoke_curve_500", "start": 475, "end": 530}
+  ],
+  "straight_and_consolidation_segments": [
+    {"name": "smoke_start0", "start": 0, "end": null}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "format": "town07-ppo-manual-curriculum-v2",
+  "route_sha256": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+  "geometry_basis": "Town07 fixed route; 300-475 is a 175-waypoint straight with recurrent failures near waypoint 369. Twenty-episode cycle gives eight practice episodes to this region and three maintenance episodes to each other straight segment; no automatic stage switch.",
+  "stage_order": ["straight", "curve", "full"],
+  "stage_transition": "manual_only_at_ppo_update_boundary",
+  "straight_segments": [
+    {"name": "straight_300_475_full", "start": 300, "end": 475},
+    {"name": "gentle_straight_760_830", "start": 760, "end": 830},
+    {"name": "straight_325_405_bottleneck", "start": 325, "end": 405},
+    {"name": "straight_940_995", "start": 940, "end": 995},
+    {"name": "straight_300_475_full", "start": 300, "end": 475},
+    {"name": "straight_1030_1050", "start": 1030, "end": 1050},
+    {"name": "straight_355_475_exit", "start": 355, "end": 475},
+    {"name": "straight_1095_1120", "start": 1095, "end": 1120},
+    {"name": "gentle_straight_760_830", "start": 760, "end": 830},
+    {"name": "straight_940_995", "start": 940, "end": 995},
+    {"name": "straight_300_475_full", "start": 300, "end": 475},
+    {"name": "straight_1030_1050", "start": 1030, "end": 1050},
+    {"name": "straight_335_405_bottleneck", "start": 335, "end": 405},
+    {"name": "straight_1095_1120", "start": 1095, "end": 1120},
+    {"name": "straight_300_475_full", "start": 300, "end": 475},
+    {"name": "gentle_straight_760_830", "start": 760, "end": 830},
+    {"name": "straight_365_475_exit", "start": 365, "end": 475},
+    {"name": "straight_940_995", "start": 940, "end": 995},
+    {"name": "straight_1030_1050", "start": 1030, "end": 1050},
+    {"name": "straight_1095_1120", "start": 1095, "end": 1120}
+  ],
+  "curve_segments": [
+    {"name": "early_sweep_0_90", "start": 0, "end": 90},
+    {"name": "early_sweep_100_245", "start": 100, "end": 245},
+    {"name": "bottleneck_270_wide", "start": 230, "end": 300},
+    {"name": "bottleneck_270_mid", "start": 245, "end": 295},
+    {"name": "bottleneck_270_core", "start": 255, "end": 285},
+    {"name": "bend_500_wide", "start": 475, "end": 535},
+    {"name": "bend_500_core", "start": 485, "end": 525},
+    {"name": "approach_600", "start": 565, "end": 625},
+    {"name": "bend_648", "start": 625, "end": 670},
+    {"name": "broad_sweep_700", "start": 670, "end": 745},
+    {"name": "bend_857", "start": 825, "end": 885},
+    {"name": "bend_914", "start": 885, "end": 945},
+    {"name": "bend_1010", "start": 985, "end": 1035},
+    {"name": "bend_1070", "start": 1045, "end": 1095},
+    {"name": "bend_1137", "start": 1110, "end": 1148}
+  ],
+  "full_segments": [
+    {"name": "start0_full_route", "start": 0, "end": null}
+  ]
+}

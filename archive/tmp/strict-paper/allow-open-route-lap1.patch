@@ -1,0 +1,11 @@
+diff --git a/simulation/environment.py b/simulation/environment.py
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -122,6 +122,6 @@ class CarlaEnvironment():
+         if len(route) < 2:
+             raise RuntimeError('Paper route is empty for {}'.format(self.town))
+         closure = route[-1].transform.location.distance(route[0].transform.location)
+-        if closure > 1.5:
++        if self.route_laps > 1 and closure > 1.5:
+             raise RuntimeError('Paper route is not closed for {}: {:.3f}m'.format(self.town, closure))
+         return route

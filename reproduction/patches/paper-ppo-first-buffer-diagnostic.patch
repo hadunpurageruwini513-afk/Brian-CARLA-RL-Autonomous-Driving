@@ -1,0 +1,24 @@
+diff --git a/reproduction/tools/training/paper_protocol_driver.py b/reproduction/tools/training/paper_protocol_driver.py
+--- a/reproduction/tools/training/paper_protocol_driver.py
++++ b/reproduction/tools/training/paper_protocol_driver.py
+@@ -418,6 +418,20 @@ def main():
+             )
+ 
+             if episode % args.episodes_per_update == 0:
++                debug_buffer_path = os.environ.get("CARLA_DEBUG_FIRST_BUFFER")
++                if debug_buffer_path and updates == 0:
++                    atomic_torch_save(
++                        {
++                            "format": "paper-protocol-ppo-debug-buffer-v1",
++                            "buffer": buffer_state(agent.memory),
++                            "policy_state_dict": agent.policy.state_dict(),
++                            "old_policy_state_dict": agent.old_policy.state_dict(),
++                            "timestep": timestep,
++                            "episode": episode,
++                        },
++                        debug_buffer_path,
++                    )
++                    print("PPO_DEBUG_BUFFER_SAVED {}".format(debug_buffer_path), flush=True)
+                 agent.learn()
+                 updates += 1
+                 milestone_bucket = timestep // 100000

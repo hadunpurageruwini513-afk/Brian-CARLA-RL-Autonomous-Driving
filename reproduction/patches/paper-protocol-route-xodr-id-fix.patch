@@ -1,0 +1,9 @@
+diff --git a/simulation/environment.py b/simulation/environment.py
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -68 +68 @@
+-            if actual != expected or int(waypoint.id) != int(record['id']):
++            if actual != expected or waypoint.transform.location.distance(carla.Location(x=float(record['x']), y=float(record['y']), z=float(record['z']))) > 0.25:
+@@ -70 +70 @@
+-                    'Route waypoint identity mismatch for {}: expected={} actual={}'.format(
++                    'Route waypoint mismatch for {}: expected={} actual={}'.format(

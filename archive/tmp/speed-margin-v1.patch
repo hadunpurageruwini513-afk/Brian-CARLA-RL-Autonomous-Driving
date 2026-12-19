@@ -1,0 +1,168 @@
+diff --git a/reproduction/tools/training/paper_protocol_driver.py b/reproduction/tools/training/paper_protocol_driver.py
+index 0000000..0000000 100755
+--- a/reproduction/tools/training/paper_protocol_driver.py
++++ b/reproduction/tools/training/paper_protocol_driver.py
+@@ -37,6 +37,7 @@ RESUME_INVARIANT_ARGUMENTS = (
+     "progress_reward_scale",
+     "checkpoint_frequency",
+     "terminal_penalty",
++    "speed_margin_penalty_scale",
+     "lane_deviation_penalty_scale",
+     "max_simulation_seconds",
+     "route_start_replay_frequency",
+@@ -282,6 +283,9 @@ def validate_resume_arguments(saved_arguments, current_arguments):
+     for name in RESUME_INVARIANT_ARGUMENTS:
+         saved = saved_arguments.get(name)
+         if name == "route_start_replay_frequency" and name not in saved_arguments:
+             # Legacy v3 checkpoints predate route-start replay. The first
+             # migrated run records the value, and later resumes enforce it.
+             continue
++        if name == "speed_margin_penalty_scale" and name not in saved_arguments:
++            if getattr(current_arguments, name) == 0.0:
++                continue
+         current = getattr(current_arguments, name)
+         if saved != current:
+             mismatches[name] = {"checkpoint": saved, "requested": current}
+@@ -339,6 +343,9 @@ def main():
+     parser.add_argument("--progress-reward-scale", type=float, default=0.0)
+     parser.add_argument("--checkpoint-frequency", type=int, default=100)
+     parser.add_argument("--terminal-penalty", type=float, default=10.0)
++    parser.add_argument(
++        "--speed-margin-penalty-scale", type=float, default=0.0
++    )
+     parser.add_argument(
+         "--lane-deviation-penalty-scale", type=float, default=0.0
+     )
+@@ -356,6 +363,8 @@ def main():
+         raise ValueError("checkpoint frequency must be positive")
+     if args.terminal_penalty <= 0:
+         raise ValueError("terminal penalty must be positive")
++    if args.speed_margin_penalty_scale < 0:
++        raise ValueError("speed margin penalty scale cannot be negative")
+     if args.lane_deviation_penalty_scale < 0:
+         raise ValueError("lane deviation penalty scale cannot be negative")
+@@ -397,6 +406,7 @@ def main():
+         checkpoint_frequency=args.checkpoint_frequency,
+         progress_reward_scale=args.progress_reward_scale,
+         terminal_penalty=args.terminal_penalty,
++        speed_margin_penalty_scale=args.speed_margin_penalty_scale,
+         lane_deviation_penalty_scale=args.lane_deviation_penalty_scale,
+         max_simulation_seconds=args.max_simulation_seconds,
+     )
+diff --git a/simulation/environment.py b/simulation/environment.py
+index 0000000..0000000 100644
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -21,6 +21,7 @@ class CarlaEnvironment():
+         continuous_action=True,
+         progress_reward_scale=0.0,
+         terminal_penalty=10.0,
++        speed_margin_penalty_scale=0.0,
+         lane_deviation_penalty_scale=0.0,
+         max_simulation_seconds=900.0,
+     ) -> None:
+@@ -43,6 +44,9 @@ class CarlaEnvironment():
+         self._curriculum_update_enabled = True
+         self.episode_start_waypoint_index = 0
+         self.terminal_penalty = float(terminal_penalty)
++        self.speed_margin_penalty_scale = float(
++            speed_margin_penalty_scale
++        )
+         self.lane_deviation_penalty_scale = float(
+             lane_deviation_penalty_scale
+         )
+@@ -205,6 +209,18 @@ class CarlaEnvironment():
+         )
+         return self.lane_deviation_penalty_scale * normalized_deviation ** 2
+ 
++    def _speed_margin_penalty(self):
++        speed_margin = self.max_speed - self.target_speed
++        if self.velocity <= self.target_speed or speed_margin <= 0.0:
++            return 0.0
++        normalized_excess = min(
++            max((self.velocity - self.target_speed) / speed_margin, 0.0),
++            1.0,
++        )
++        return (
++            self.speed_margin_penalty_scale * normalized_excess ** 2
++        )
++
+ 
+     # A reset function for reseting our environment.
+     def reset(self, force_route_start=False):
+@@ -486,6 +502,7 @@ class CarlaEnvironment():
+                     else:                                         
+                         reward = 1.0 * centering_factor * angle_factor 
+                     reward += self.progress_reward_scale * waypoint_progress
++                    reward -= self._speed_margin_penalty()
+                     reward -= self._lane_deviation_penalty()
+                 else:
+                     reward = 1.0 * centering_factor * angle_factor
+diff --git a/reproduction/tools/evaluation/paper_fix_town07_eval.py b/reproduction/tools/evaluation/paper_fix_town07_eval.py
+index 0000000..0000000 100755
+--- a/reproduction/tools/evaluation/paper_fix_town07_eval.py
++++ b/reproduction/tools/evaluation/paper_fix_town07_eval.py
+@@ -161,6 +161,9 @@ def main():
+         raise ValueError("route file differs from the training checkpoint")
+     route_laps = int(checkpoint["environment"]["route_laps"])
+     terminal_penalty = float(checkpoint["arguments"]["terminal_penalty"])
++    speed_margin_penalty_scale = float(
++        checkpoint["arguments"].get("speed_margin_penalty_scale", 0.0)
++    )
+ 
+     os.environ["CARLA_PAPER_PROTOCOL"] = "1"
+@@ -195,6 +198,7 @@ def main():
+         checkpoint_frequency=None,
+         progress_reward_scale=0.0,
+         terminal_penalty=terminal_penalty,
++        speed_margin_penalty_scale=speed_margin_penalty_scale,
+         max_simulation_seconds=args.max_simulation_seconds,
+     )
+diff --git a/reproduction/tests/test_paper_protocol_fix_v1.py b/reproduction/tests/test_paper_protocol_fix_v1.py
+index 0000000..0000000 100755
+--- a/reproduction/tests/test_paper_protocol_fix_v1.py
++++ b/reproduction/tests/test_paper_protocol_fix_v1.py
+@@ -40,6 +40,21 @@ class PaperProtocolFixTests(unittest.TestCase):
+         env.distance_from_center = 0.0
+         self.assertAlmostEqual(env._lane_deviation_penalty(), 0.0)
+ 
++    def test_speed_margin_penalty_is_quadratic_and_bounded(self):
++        env = CarlaEnvironment.__new__(CarlaEnvironment)
++        env.speed_margin_penalty_scale = 4.0
++        env.target_speed = 22.0
++        env.max_speed = 25.0
++        env.velocity = 22.0
++        self.assertAlmostEqual(env._speed_margin_penalty(), 0.0)
++        env.velocity = 23.5
++        self.assertAlmostEqual(env._speed_margin_penalty(), 1.0)
++        env.velocity = 25.0
++        self.assertAlmostEqual(env._speed_margin_penalty(), 4.0)
++        env.velocity = 30.0
++        self.assertAlmostEqual(env._speed_margin_penalty(), 4.0)
++
+     def test_navigation_observation_has_stable_signed_semantics(self):
+         env = CarlaEnvironment.__new__(CarlaEnvironment)
+         env.throttle = 0.25
+@@ -225,6 +240,21 @@ class PaperProtocolFixTests(unittest.TestCase):
+             DRIVER.validate_resume_arguments(saved, current)
+ 
++    def test_legacy_resume_requires_explicit_speed_penalty_migration(self):
++        saved = {
++            name: 1
++            for name in DRIVER.RESUME_INVARIANT_ARGUMENTS
++            if name != "speed_margin_penalty_scale"
++        }
++        current_values = dict(saved)
++        current_values["speed_margin_penalty_scale"] = 0.0
++        DRIVER.validate_resume_arguments(
++            saved, types.SimpleNamespace(**current_values)
++        )
++        current_values["speed_margin_penalty_scale"] = 5.0
++        with self.assertRaisesRegex(ValueError, "speed_margin_penalty_scale"):
++            DRIVER.validate_resume_arguments(
++                saved, types.SimpleNamespace(**current_values)
++            )
++
+     def test_legacy_resume_can_enable_route_start_replay_once(self):
+         saved = {
+             name: 1

@@ -1,0 +1,10 @@
+# Modern experiments. Install a compatible torch build first if using CUDA.
+torch==2.5.1
+torchvision==0.20.1
+numpy==1.26.4
+carla==0.9.16
+Pillow>=10
+networkx>=3,<4
+shapely>=2,<3
+pygame>=2.5,<3
+tensorboard>=2.14

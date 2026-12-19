@@ -1,0 +1,93 @@
+/root/autodl-tmp/carla-thesis/a0_modern/autoencoder/encoder.py:64: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(self.model_file))
+/root/autodl-tmp/carla-thesis/a0_modern/train_a0_modern.py:400: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  initial = torch.load(args.initial_policy, map_location="cpu")
+TRAIN_EPISODE town=Town07 episode=1 timestep=383 reward=347.100 completion=0.0078 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=2 timestep=952 reward=586.339 completion=0.0142 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=3 timestep=1533 reward=613.821 completion=0.0145 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=4 timestep=2072 reward=619.634 completion=0.0145 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=5 timestep=2265 reward=193.376 completion=0.0136 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=6 timestep=2702 reward=423.261 completion=0.0093 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=7 timestep=2932 reward=242.289 completion=0.0151 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=8 timestep=3485 reward=615.936 completion=0.0145 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=9 timestep=3766 reward=308.373 completion=0.0165 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=10 timestep=4331 reward=604.502 completion=0.0154 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=1 episode=10 timestep=4331 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=11 timestep=4567 reward=243.875 completion=0.0148 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=12 timestep=5100 reward=592.493 completion=0.0136 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=13 timestep=5331 reward=228.374 completion=0.0145 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=14 timestep=5851 reward=604.732 completion=0.0142 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=15 timestep=6056 reward=209.668 completion=0.0139 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=16 timestep=6587 reward=565.558 completion=0.0128 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=17 timestep=6813 reward=233.001 completion=0.0145 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=18 timestep=7339 reward=564.188 completion=0.0136 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=19 timestep=7558 reward=211.991 completion=0.0139 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=20 timestep=8133 reward=654.949 completion=0.0139 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=2 episode=20 timestep=8133 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=21 timestep=8329 reward=187.316 completion=0.0133 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=22 timestep=8909 reward=646.552 completion=0.0154 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=23 timestep=9163 reward=272.908 completion=0.0154 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=24 timestep=9604 reward=437.831 completion=0.0107 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=25 timestep=9878 reward=311.361 completion=0.0168 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=26 timestep=10448 reward=661.919 completion=0.0154 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=27 timestep=10702 reward=258.517 completion=0.0151 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=28 timestep=11282 reward=660.225 completion=0.0154 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=29 timestep=11542 reward=296.952 completion=0.0160 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=30 timestep=12109 reward=618.593 completion=0.0151 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=3 episode=30 timestep=12109 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=31 timestep=12461 reward=408.817 completion=0.0189 reason=offroad start_waypoint=30 replay=False
+TRAIN_EPISODE town=Town07 episode=32 timestep=13048 reward=669.088 completion=0.0157 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=33 timestep=13804 reward=825.536 completion=0.0354 reason=collision start_waypoint=60 replay=False
+TRAIN_EPISODE town=Town07 episode=34 timestep=14225 reward=420.579 completion=0.0099 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=35 timestep=14868 reward=652.304 completion=0.0522 reason=offroad start_waypoint=120 replay=False
+TRAIN_EPISODE town=Town07 episode=36 timestep=15460 reward=666.185 completion=0.0160 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=37 timestep=16445 reward=1004.719 completion=0.0771 reason=offroad start_waypoint=180 replay=False
+TRAIN_EPISODE town=Town07 episode=38 timestep=17108 reward=748.719 completion=0.0183 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=39 timestep=17444 reward=299.889 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=40 timestep=18163 reward=831.052 completion=0.0197 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=4 episode=40 timestep=18163 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=41 timestep=18496 reward=295.379 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=42 timestep=18891 reward=402.215 completion=0.0096 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=43 timestep=19209 reward=287.907 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=44 timestep=19801 reward=640.466 completion=0.0162 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=45 timestep=20142 reward=315.856 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=46 timestep=22958 reward=2955.769 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=47 timestep=23296 reward=295.584 completion=0.0766 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=48 timestep=23674 reward=349.760 completion=0.0078 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=49 timestep=24008 reward=293.472 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=50 timestep=24618 reward=683.152 completion=0.0168 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=5 episode=50 timestep=24618 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=51 timestep=24940 reward=300.307 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=52 timestep=27635 reward=3105.555 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=53 timestep=27994 reward=327.889 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=54 timestep=30667 reward=3046.144 completion=0.0769 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=55 timestep=31010 reward=306.786 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=56 timestep=33732 reward=3136.601 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=57 timestep=34080 reward=311.779 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=58 timestep=36748 reward=3137.630 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=59 timestep=37105 reward=318.472 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=60 timestep=39773 reward=3104.640 completion=0.0769 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=6 episode=60 timestep=39773 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=61 timestep=40126 reward=330.227 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=62 timestep=42799 reward=3137.659 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=63 timestep=43142 reward=309.303 completion=0.0769 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=64 timestep=45844 reward=3111.980 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=65 timestep=46183 reward=313.437 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=66 timestep=48889 reward=3093.106 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=67 timestep=49238 reward=325.691 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=68 timestep=51948 reward=3171.097 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=69 timestep=52297 reward=315.931 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=70 timestep=55053 reward=3153.322 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=7 episode=70 timestep=55053 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+TRAIN_EPISODE town=Town07 episode=71 timestep=55415 reward=336.403 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=72 timestep=58078 reward=3189.566 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=73 timestep=58437 reward=325.093 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=74 timestep=61169 reward=3174.716 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=75 timestep=61521 reward=321.922 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=76 timestep=64227 reward=3196.131 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=77 timestep=64585 reward=330.349 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=78 timestep=67301 reward=3165.798 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+TRAIN_EPISODE town=Town07 episode=79 timestep=67650 reward=315.428 completion=0.0771 reason=offroad start_waypoint=240 replay=False
+TRAIN_EPISODE town=Town07 episode=80 timestep=70345 reward=3163.714 completion=0.0771 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=8 episode=80 timestep=70345 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_v2_lap/latest.pt
+PAPER_PROTOCOL_TRAINING_TARGET_REACHED timestep=70345 episode=80 updates=8

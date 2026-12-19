@@ -1,0 +1,14 @@
+diff --git a/reproduction/tools/training/paper_vae_train.py b/reproduction/tools/training/paper_vae_train.py
+--- a/reproduction/tools/training/paper_vae_train.py
++++ b/reproduction/tools/training/paper_vae_train.py
+@@ -22,6 +22,10 @@ import torchvision.transforms as transforms
+ from torch.utils.data import DataLoader, Subset
+ from torchvision import datasets
+ 
++PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
++AUTOENCODER_ROOT = os.path.join(PROJECT_ROOT, "autoencoder")
++if AUTOENCODER_ROOT not in sys.path:
++    sys.path.insert(0, AUTOENCODER_ROOT)
+ from autoencoder.vae import VariationalAutoencoder
+ 
+ 

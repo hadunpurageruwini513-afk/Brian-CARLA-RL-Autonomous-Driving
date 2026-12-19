@@ -1,0 +1,21 @@
+diff --git a/reproduction/tools/runtime/evaluate_author_policy.py b/reproduction/tools/runtime/evaluate_author_policy.py
+--- a/reproduction/tools/runtime/evaluate_author_policy.py
++++ b/reproduction/tools/runtime/evaluate_author_policy.py
+@@ -72,6 +72,7 @@ def termination_reason(env, reward, route_target):
+     if getattr(env, "current_waypoint_index", 0) >= route_target:
+         return "route_complete"
+-    if len(getattr(env, "collision_history", [])) != 0:
++    collision_history = getattr(env, "collision_history", None)
++    if collision_history:
+         return "collision"
+     if getattr(env, "distance_from_center", 0.0) > getattr(
+         env, "max_distance_from_center", 3.0
+@@ -86,6 +87,8 @@ def termination_reason(env, reward, route_target):
+         return "timeout"
+     if reward <= -10 and getattr(env, "velocity", 0.0) < 1.0:
+         return "stall"
++    if reward <= -10:
++        return "collision"
+     return "unknown"
+ 
+ 

@@ -1,0 +1,102 @@
+/root/autodl-tmp/carla-thesis/a0_modern/autoencoder/encoder.py:62: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(self.model_file))
+TRAIN_EPISODE town=Town07 episode=1 timestep=200 reward=144.084 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=2 timestep=416 reward=144.778 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=3 timestep=643 reward=161.129 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=4 timestep=843 reward=126.874 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=5 timestep=1070 reward=124.192 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=6 timestep=1326 reward=154.914 completion=0.0049 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=7 timestep=1524 reward=138.310 completion=0.0035 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=8 timestep=1740 reward=160.100 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=9 timestep=1916 reward=70.948 completion=0.0020 reason=collision start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=10 timestep=2136 reward=126.985 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+PPO_UPDATE_COMPLETE update=1 episode=10 timestep=2136 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=11 timestep=2350 reward=146.916 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=12 timestep=2567 reward=142.706 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=13 timestep=2757 reward=111.180 completion=0.0029 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=14 timestep=2944 reward=97.935 completion=0.0029 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=15 timestep=3200 reward=160.641 completion=0.0049 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=16 timestep=3391 reward=71.897 completion=0.0035 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=17 timestep=3586 reward=104.174 completion=0.0029 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=18 timestep=3822 reward=187.132 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=19 timestep=4047 reward=143.076 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=20 timestep=4277 reward=125.923 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+PPO_UPDATE_COMPLETE update=2 episode=20 timestep=4277 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=21 timestep=4547 reward=210.482 completion=0.0052 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=22 timestep=4761 reward=143.376 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=23 timestep=4975 reward=164.893 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=24 timestep=5219 reward=193.839 completion=0.0046 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=25 timestep=5441 reward=157.820 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=26 timestep=5661 reward=157.526 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=27 timestep=5882 reward=167.934 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=28 timestep=6122 reward=185.103 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=29 timestep=6350 reward=130.201 completion=0.0038 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=30 timestep=6556 reward=156.621 completion=0.0035 reason=overspeed start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=3 episode=30 timestep=6556 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=31 timestep=6847 reward=194.041 completion=0.0055 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=32 timestep=7086 reward=193.283 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=33 timestep=7306 reward=151.009 completion=0.0038 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=34 timestep=7561 reward=190.918 completion=0.0046 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=35 timestep=7809 reward=154.290 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=36 timestep=8074 reward=188.805 completion=0.0049 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=37 timestep=8309 reward=154.726 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=38 timestep=8566 reward=201.113 completion=0.0046 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=39 timestep=8826 reward=194.630 completion=0.0046 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=40 timestep=9118 reward=186.666 completion=0.0055 reason=offroad start_waypoint=0 replay=False
+PPO_UPDATE_COMPLETE update=4 episode=40 timestep=9118 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=41 timestep=9401 reward=234.176 completion=0.0052 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=42 timestep=9635 reward=175.979 completion=0.0044 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=43 timestep=9915 reward=202.849 completion=0.0055 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=44 timestep=10253 reward=282.545 completion=0.0073 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=45 timestep=10508 reward=204.359 completion=0.0049 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=46 timestep=10827 reward=238.070 completion=0.0064 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=47 timestep=11123 reward=217.885 completion=0.0055 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=48 timestep=11440 reward=247.540 completion=0.0064 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=49 timestep=11740 reward=189.510 completion=0.0058 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=50 timestep=12018 reward=209.033 completion=0.0055 reason=overspeed start_waypoint=0 replay=False
+PPO_UPDATE_COMPLETE update=5 episode=50 timestep=12018 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=51 timestep=12327 reward=246.217 completion=0.0067 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=52 timestep=12658 reward=246.249 completion=0.0067 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=53 timestep=12924 reward=200.275 completion=0.0049 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=54 timestep=13243 reward=286.032 completion=0.0067 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=55 timestep=13544 reward=225.061 completion=0.0058 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=56 timestep=13888 reward=259.636 completion=0.0073 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=57 timestep=14234 reward=215.666 completion=0.0081 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=58 timestep=14458 reward=157.029 completion=0.0041 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=59 timestep=14789 reward=261.350 completion=0.0067 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=60 timestep=15103 reward=255.897 completion=0.0064 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=6 episode=60 timestep=15103 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=61 timestep=15471 reward=260.478 completion=0.0081 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=62 timestep=15851 reward=335.799 completion=0.0087 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=63 timestep=16256 reward=327.806 completion=0.0090 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=64 timestep=16649 reward=321.817 completion=0.0093 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=65 timestep=16935 reward=205.823 completion=0.0061 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=66 timestep=17317 reward=282.052 completion=0.0096 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=67 timestep=17726 reward=371.691 completion=0.0093 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=68 timestep=18023 reward=247.710 completion=0.0055 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=69 timestep=18408 reward=301.213 completion=0.0096 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=70 timestep=18741 reward=273.466 completion=0.0073 reason=overspeed start_waypoint=0 replay=False
+PPO_UPDATE_COMPLETE update=7 episode=70 timestep=18741 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=71 timestep=19293 reward=496.452 completion=0.0168 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=72 timestep=19650 reward=287.847 completion=0.0081 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=73 timestep=20117 reward=404.334 completion=0.0133 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=74 timestep=20589 reward=347.585 completion=0.0139 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=75 timestep=21073 reward=462.769 completion=0.0139 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=76 timestep=21587 reward=451.012 completion=0.0148 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=77 timestep=21997 reward=315.510 completion=0.0102 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=78 timestep=22437 reward=376.411 completion=0.0116 reason=overspeed start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=79 timestep=22918 reward=373.349 completion=0.0131 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=80 timestep=23426 reward=385.018 completion=0.0154 reason=offroad start_waypoint=0 replay=False
+PPO_UPDATE_COMPLETE update=8 episode=80 timestep=23426 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+TRAIN_EPISODE town=Town07 episode=81 timestep=23959 reward=525.806 completion=0.0151 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=82 timestep=24476 reward=453.491 completion=0.0142 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=83 timestep=24951 reward=489.410 completion=0.0139 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=84 timestep=25466 reward=392.208 completion=0.0139 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=85 timestep=25999 reward=523.361 completion=0.0148 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=86 timestep=26531 reward=459.890 completion=0.0145 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=87 timestep=27050 reward=514.148 completion=0.0136 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=88 timestep=27432 reward=254.630 completion=0.0078 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=89 timestep=27947 reward=475.138 completion=0.0148 reason=offroad start_waypoint=0 replay=False
+TRAIN_EPISODE town=Town07 episode=90 timestep=28469 reward=531.947 completion=0.0151 reason=offroad start_waypoint=0 replay=True
+PPO_UPDATE_COMPLETE update=9 episode=90 timestep=28469 checkpoint=/root/autodl-tmp/carla-thesis/runs/a0_modern_seed0/latest.pt
+PAPER_PROTOCOL_TRAINING_TARGET_REACHED timestep=28469 episode=90 updates=9

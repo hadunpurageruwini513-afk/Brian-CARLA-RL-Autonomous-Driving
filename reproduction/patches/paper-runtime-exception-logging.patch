@@ -1,0 +1,41 @@
+diff --git a/simulation/environment.py b/simulation/environment.py
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -1,4 +1,5 @@
+ import time
++import traceback
+ import json
+ import os
+ import random
+@@ -189,6 +190,7 @@ class CarlaEnvironment():
+             return [self.image_obs, self.navigation_obs]
+ 
+         except:
++            traceback.print_exc()
+             self.client.apply_batch([carla.command.DestroyActor(x) for x in self.sensor_list])
+             self.client.apply_batch([carla.command.DestroyActor(x) for x in self.actor_list])
+             self.client.apply_batch([carla.command.DestroyActor(x) for x in self.walker_list])
+@@ -349,6 +351,7 @@ class CarlaEnvironment():
+             return [self.image_obs, self.navigation_obs], reward, done, [self.distance_covered, self.center_lane_deviation]
+ 
+         except:
++            traceback.print_exc()
+             self.client.apply_batch([carla.command.DestroyActor(x) for x in self.sensor_list])
+             self.client.apply_batch([carla.command.DestroyActor(x) for x in self.actor_list])
+             self.client.apply_batch([carla.command.DestroyActor(x) for x in self.walker_list])
+@@ -415,6 +418,7 @@ class CarlaEnvironment():
+                     self.world.get_random_location_from_navigation())
+ 
+         except:
++            traceback.print_exc()
+             self.client.apply_batch(
+                 [carla.command.DestroyActor(x) for x in self.walker_list])
+ 
+@@ -438,6 +442,7 @@ class CarlaEnvironment():
+                     self.actor_list.append(other_vehicle)
+             print("NPC vehicles have been generated in autopilot mode.")
+         except:
++            traceback.print_exc()
+             self.client.apply_batch(
+                 [carla.command.DestroyActor(x) for x in self.actor_list])
+ 

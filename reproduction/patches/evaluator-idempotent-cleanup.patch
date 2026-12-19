@@ -1,0 +1,56 @@
+diff --git a/reproduction/tools/runtime/evaluate_author_policy.py b/reproduction/tools/runtime/evaluate_author_policy.py
+--- a/reproduction/tools/runtime/evaluate_author_policy.py
++++ b/reproduction/tools/runtime/evaluate_author_policy.py
+@@ -33,24 +33,38 @@ def atomic_json_write(value, path):
+ 
+ 
+ def cleanup_environment(env):
++    """Destroy each still-live actor at most once through a batch command."""
+     try:
+-        for sensor in list(getattr(env, "sensor_list", [])):
+-            try:
+-                sensor.destroy()
+-            except Exception:
+-                pass
+-        for actor in list(getattr(env, "actor_list", [])):
+-            try:
+-                actor.destroy()
+-            except Exception:
+-                pass
+-        walker_ids = list(getattr(env, "walker_list", []))
+-        if walker_ids:
+-            for actor in env.world.get_actors(walker_ids):
++        world = getattr(env, "world", None)
++        client = getattr(env, "client", None)
++        if world is None or client is None:
++            return
++        target_ids = set()
++        for name in ("sensor_list", "actor_list", "walker_list"):
++            for value in list(getattr(env, name, [])):
++                actor_id = getattr(value, "id", value)
++                if actor_id is not None:
++                    target_ids.add(int(actor_id))
++        live = {int(actor.id): actor for actor in world.get_actors()}
++        targets = [live[actor_id] for actor_id in sorted(target_ids) if actor_id in live]
++        for actor in targets:
++            if actor.type_id == "controller.ai.walker":
+                 try:
+-                    actor.destroy()
++                    actor.stop()
+                 except Exception:
+                     pass
++            elif actor.type_id.startswith("sensor.") and hasattr(actor, "stop"):
++                try:
++                    actor.stop()
++                except Exception:
++                    pass
++        if targets:
++            client.apply_batch([__import__("carla").command.DestroyActor(actor.id) for actor in targets])
++            time.sleep(0.2)
++        for name in ("sensor_list", "actor_list", "walker_list"):
++            value = getattr(env, name, None)
++            if hasattr(value, "clear"):
++                value.clear()
+     except Exception:
+         pass
+ 

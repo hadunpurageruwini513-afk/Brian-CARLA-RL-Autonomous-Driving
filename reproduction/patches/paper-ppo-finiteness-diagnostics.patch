@@ -1,0 +1,54 @@
+diff --git a/networks/on_policy/ppo/agent.py b/networks/on_policy/ppo/agent.py
+--- a/networks/on_policy/ppo/agent.py
++++ b/networks/on_policy/ppo/agent.py
+@@ -100,10 +100,18 @@ class PPOAgent(object):
+         old_states = torch.squeeze(torch.stack(self.memory.observation, dim=0)).detach().to(device)
+         old_actions = torch.squeeze(torch.stack(self.memory.actions, dim=0)).detach().to(device)
+         old_logprobs = torch.squeeze(torch.stack(self.memory.log_probs, dim=0)).detach().to(device)
++        for tensor_name, tensor in (
++            ("rewards", rewards), ("states", old_states),
++            ("actions", old_actions), ("old_logprobs", old_logprobs),
++        ):
++            if not torch.isfinite(tensor).all():
++                raise RuntimeError("non-finite PPO input tensor: {}".format(tensor_name))
+ 
+         
+         # Optimize policy for K epochs
+-        for _ in range(self.n_updates_per_iteration):
++        for update_epoch in range(self.n_updates_per_iteration):
++            if not all(torch.isfinite(parameter).all().item() for parameter in self.policy.parameters()):
++                raise RuntimeError("non-finite policy before PPO epoch {}".format(update_epoch + 1))
+ 
+             # Evaluating old actions and values
+             logprobs, values, dist_entropy = self.policy.evaluate(old_states, old_actions)
+@@ -120,11 +128,29 @@ class PPOAgent(object):
+             surr2 = torch.clamp(ratios, 1-self.clip, 1+self.clip) * advantages
+ 
+             # final loss of clipped objective PPO
+             loss = -torch.min(surr1, surr2) + 0.5*self.MseLoss(values, rewards) - 0.01*dist_entropy
++            scalar_loss = loss.mean()
++            if not torch.isfinite(scalar_loss):
++                raise RuntimeError(
++                    "non-finite PPO loss at epoch {} ratio_min={} ratio_max={}".format(
++                        update_epoch + 1,
++                        float(ratios.min().item()),
++                        float(ratios.max().item()),
++                    )
++                )
+             
+             # take gradient step
+             self.optimizer.zero_grad()
+-            loss.mean().backward()
++            scalar_loss.backward()
++            gradients = [parameter.grad for parameter in self.policy.parameters() if parameter.grad is not None]
++            if not all(torch.isfinite(gradient).all().item() for gradient in gradients):
++                raise RuntimeError("non-finite PPO gradient at epoch {}".format(update_epoch + 1))
++            max_gradient = max(float(gradient.abs().max().item()) for gradient in gradients)
++            print(
++                "PPO_EPOCH_DIAGNOSTIC epoch={} loss={:.6f} ratio_min={:.6g} ratio_max={:.6g} max_grad={:.6g}".format(
++                    update_epoch + 1, float(scalar_loss.item()), float(ratios.min().item()), float(ratios.max().item()), max_gradient
++                ), flush=True,
++            )
+             self.optimizer.step()
+ 
+         self.old_policy.load_state_dict(self.policy.state_dict())

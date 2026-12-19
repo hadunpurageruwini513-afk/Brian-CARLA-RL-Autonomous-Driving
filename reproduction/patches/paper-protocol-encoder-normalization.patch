@@ -1,0 +1,11 @@
+diff --git a/encoder_init.py b/encoder_init.py
+--- a/encoder_init.py
++++ b/encoder_init.py
+@@ -21,6 +21,6 @@ class EncodeState():
+     
+     def process(self, observation):
+-        image_obs = torch.tensor(observation[0], dtype=torch.float).to(self.device)
++        image_obs = torch.tensor(observation[0], dtype=torch.float).to(self.device) / 255.0
+         image_obs = image_obs.unsqueeze(0)
+         image_obs = image_obs.permute(0,3,2,1)
+         image_obs = self.conv_encoder(image_obs)

@@ -216,3 +216,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Large assets are attached to the tagged release.
+*.pt
+*.pth
+*.pickle
+*.mp4
+*.gif
+*.zip
+autoencoder/dataset/
+autoencoder/reconstructed/
+/experiments/
+!reproduction_artifacts/**/train.log
+!reproduction_artifacts/**/demo.log

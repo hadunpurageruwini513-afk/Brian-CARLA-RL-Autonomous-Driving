@@ -1,0 +1,150 @@
+{
+  "checkpoint": "/root/autodl-tmp/carla-thesis/runs/g2_bc_to_ppo_seed0_432747_v1/best.pt",
+  "checkpoint_sha256": "848065ff265037d0d79b627357248eb4fab0f80b25fe6ae64eb3037a6d04843c",
+  "town": "Town07",
+  "route_file": "/root/autodl-tmp/carla-thesis/a0_modern/reproduction/routes/route-cycles.json",
+  "route_sha256": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+  "episodes_count": 10,
+  "seed_range": [
+    1000,
+    1009
+  ],
+  "reward_mean": 2011.4606324864421,
+  "reward_std": 28.188438486640948,
+  "reward_min": 1980.740001035825,
+  "reward_max": 2065.2697889489064,
+  "waypoint_mean": 270.0,
+  "waypoint_std": 0.0,
+  "waypoint_max": 270,
+  "completion_mean": 0.07830626450116009,
+  "completion_std": 0.0,
+  "completion_max": 0.07830626450116009,
+  "center_lane_deviation_mean": 0.8922146062517557,
+  "center_lane_deviation_std": 0.02215451946085877,
+  "termination_distribution": {
+    "offroad": 10
+  },
+  "success_rate": 0.0,
+  "episodes": [
+    {
+      "episode": 1,
+      "seed": 1000,
+      "steps": 977,
+      "reward": 2000.4627838897088,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.8645171450783199,
+      "wall_seconds": 80.41852307319641,
+      "control_frequency_hz": 12.148942341439684
+    },
+    {
+      "episode": 2,
+      "seed": 1001,
+      "steps": 960,
+      "reward": 1980.740001035825,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.9009413412769907,
+      "wall_seconds": 80.21164274215698,
+      "control_frequency_hz": 11.968337353293613
+    },
+    {
+      "episode": 3,
+      "seed": 1002,
+      "steps": 967,
+      "reward": 1988.5468268084835,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.8842872479729382,
+      "wall_seconds": 80.30389332771301,
+      "control_frequency_hz": 12.041757378484247
+    },
+    {
+      "episode": 4,
+      "seed": 1003,
+      "steps": 970,
+      "reward": 1990.2124483724267,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.9158718672372141,
+      "wall_seconds": 80.21819496154785,
+      "control_frequency_hz": 12.09201977761983
+    },
+    {
+      "episode": 5,
+      "seed": 1004,
+      "steps": 1039,
+      "reward": 2031.6225698852645,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.9166116511161468,
+      "wall_seconds": 80.21906471252441,
+      "control_frequency_hz": 12.952033331769616
+    },
+    {
+      "episode": 6,
+      "seed": 1005,
+      "steps": 1100,
+      "reward": 2065.2697889489064,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.8752838815640305,
+      "wall_seconds": 80.02271103858948,
+      "control_frequency_hz": 13.746097648073249
+    },
+    {
+      "episode": 7,
+      "seed": 1006,
+      "steps": 1078,
+      "reward": 2056.8993124383055,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.8650006643419109,
+      "wall_seconds": 80.13402700424194,
+      "control_frequency_hz": 13.452462584251949
+    },
+    {
+      "episode": 8,
+      "seed": 1007,
+      "steps": 1013,
+      "reward": 2010.401275033164,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.9141685960982389,
+      "wall_seconds": 80.13704538345337,
+      "control_frequency_hz": 12.640845381219451
+    },
+    {
+      "episode": 9,
+      "seed": 1008,
+      "steps": 984,
+      "reward": 1997.4357867675703,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.8668722470164894,
+      "wall_seconds": 80.20583724975586,
+      "control_frequency_hz": 12.268433741747334
+    },
+    {
+      "episode": 10,
+      "seed": 1009,
+      "steps": 987,
+      "reward": 1993.0155316847683,
+      "waypoint_reached": 270,
+      "route_completion": 0.07830626450116009,
+      "termination_reason": "offroad",
+      "center_lane_deviation": 0.9185914208152768,
+      "wall_seconds": 80.2266891002655,
+      "control_frequency_hz": 12.30263907272142
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/reproduction/tools/training/paper_vae_train.py b/reproduction/tools/training/paper_vae_train.py
+--- a/reproduction/tools/training/paper_vae_train.py
++++ b/reproduction/tools/training/paper_vae_train.py
+@@ -260,7 +260,7 @@ def main():
+     best_validation_loss = float("inf")
+     metrics = []
+     if args.resume:
+-        resume = torch.load(args.resume, map_location=device)
++        resume = torch.load(args.resume, map_location="cpu")
+         if resume.get("format") != "paper-protocol-vae-v1":
+             raise ValueError("unsupported resume checkpoint format")
+         if resume["split_hashes"] != split_hashes:

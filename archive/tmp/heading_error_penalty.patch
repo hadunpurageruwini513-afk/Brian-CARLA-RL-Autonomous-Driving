@@ -1,0 +1,143 @@
+diff --git a/simulation/environment.py b/simulation/environment.py
+index 2a943b0..0000000 100644
+--- a/simulation/environment.py
++++ b/simulation/environment.py
+@@ -23,6 +23,7 @@ class CarlaEnvironment():
+         terminal_penalty=10.0,
+         speed_margin_penalty_scale=0.0,
+         lane_deviation_penalty_scale=0.0,
++        heading_error_penalty_scale=0.0,
+         max_simulation_seconds=900.0,
+     ) -> None:
+@@ -50,6 +51,9 @@ class CarlaEnvironment():
+         self.lane_deviation_penalty_scale = float(
+             lane_deviation_penalty_scale
+         )
++        self.heading_error_penalty_scale = float(
++            heading_error_penalty_scale
++        )
+         self.max_simulation_seconds = float(max_simulation_seconds)
+@@ -211,6 +215,14 @@ class CarlaEnvironment():
+         return self.lane_deviation_penalty_scale * normalized_deviation ** 2
+ 
++    def _heading_error_penalty(self):
++        normalized_error = min(
++            max(abs(self.angle) / np.deg2rad(45.0), 0.0),
++            1.0,
++        )
++        return self.heading_error_penalty_scale * normalized_error ** 2
++
+     def _speed_margin_penalty(self):
+@@ -504,6 +516,7 @@ class CarlaEnvironment():
+                     reward += self.progress_reward_scale * waypoint_progress
+                     reward -= self._speed_margin_penalty()
+                     reward -= self._lane_deviation_penalty()
++                    reward -= self._heading_error_penalty()
+                 else:
+                     reward = 1.0 * centering_factor * angle_factor
+diff --git a/reproduction/tools/training/paper_protocol_driver.py b/reproduction/tools/training/paper_protocol_driver.py
+index 1aaf18c..0000000 100755
+--- a/reproduction/tools/training/paper_protocol_driver.py
++++ b/reproduction/tools/training/paper_protocol_driver.py
+@@ -39,6 +39,7 @@ RESUME_INVARIANT_ARGUMENTS = (
+     "terminal_penalty",
+     "speed_margin_penalty_scale",
+     "lane_deviation_penalty_scale",
++    "heading_error_penalty_scale",
+     "max_simulation_seconds",
+@@ -290,6 +291,9 @@ def validate_resume_arguments(saved_arguments, current_arguments):
+             if getattr(current_arguments, name) == 0.0:
+                 continue
++        if name == "heading_error_penalty_scale" and name not in saved_arguments:
++            if getattr(current_arguments, name) == 0.0:
++                continue
+         current = getattr(current_arguments, name)
+@@ -353,6 +357,9 @@ def main():
+     parser.add_argument(
+         "--lane-deviation-penalty-scale", type=float, default=0.0
+     )
++    parser.add_argument(
++        "--heading-error-penalty-scale", type=float, default=0.0
++    )
+     parser.add_argument("--max-simulation-seconds", type=float, default=900.0)
+@@ -367,6 +374,8 @@ def main():
+         raise ValueError("speed margin penalty scale cannot be negative")
+     if args.lane_deviation_penalty_scale < 0:
+         raise ValueError("lane deviation penalty scale cannot be negative")
++    if args.heading_error_penalty_scale < 0:
++        raise ValueError("heading error penalty scale cannot be negative")
+     if args.max_simulation_seconds <= 0:
+@@ -408,6 +417,7 @@ def main():
+         terminal_penalty=args.terminal_penalty,
+         speed_margin_penalty_scale=args.speed_margin_penalty_scale,
+         lane_deviation_penalty_scale=args.lane_deviation_penalty_scale,
++        heading_error_penalty_scale=args.heading_error_penalty_scale,
+         max_simulation_seconds=args.max_simulation_seconds,
+diff --git a/reproduction/tools/evaluation/paper_fix_town07_eval.py b/reproduction/tools/evaluation/paper_fix_town07_eval.py
+index d0782ad..0000000 100755
+--- a/reproduction/tools/evaluation/paper_fix_town07_eval.py
++++ b/reproduction/tools/evaluation/paper_fix_town07_eval.py
+@@ -164,6 +164,9 @@ def main():
+     speed_margin_penalty_scale = float(
+         checkpoint["arguments"].get("speed_margin_penalty_scale", 0.0)
+     )
++    heading_error_penalty_scale = float(
++        checkpoint["arguments"].get("heading_error_penalty_scale", 0.0)
++    )
+@@ -199,6 +202,7 @@ def main():
+         progress_reward_scale=0.0,
+         terminal_penalty=terminal_penalty,
+         speed_margin_penalty_scale=speed_margin_penalty_scale,
++        heading_error_penalty_scale=heading_error_penalty_scale,
+         max_simulation_seconds=args.max_simulation_seconds,
+@@ -238,6 +242,7 @@ def main():
+         "episode_step_safety_limit": args.episode_length,
+         "max_simulation_seconds": args.max_simulation_seconds,
+         "evaluation_progress_reward_scale": 0.0,
++        "evaluation_heading_error_penalty_scale": heading_error_penalty_scale,
+         "video_recording": False,
+diff --git a/reproduction/tests/test_paper_protocol_fix_v1.py b/reproduction/tests/test_paper_protocol_fix_v1.py
+index ebf2287..0000000 100644
+--- a/reproduction/tests/test_paper_protocol_fix_v1.py
++++ b/reproduction/tests/test_paper_protocol_fix_v1.py
+@@ -39,6 +39,18 @@ class PaperProtocolFixTests(unittest.TestCase):
+         env.distance_from_center = 0.0
+         self.assertAlmostEqual(env._lane_deviation_penalty(), 0.0)
+ 
++    def test_heading_error_penalty_is_quadratic_and_bounded(self):
++        env = CarlaEnvironment.__new__(CarlaEnvironment)
++        env.heading_error_penalty_scale = 2.0
++        env.angle = 0.0
++        self.assertAlmostEqual(env._heading_error_penalty(), 0.0)
++        env.angle = np.deg2rad(22.5)
++        self.assertAlmostEqual(env._heading_error_penalty(), 0.5)
++        env.angle = -np.deg2rad(45.0)
++        self.assertAlmostEqual(env._heading_error_penalty(), 2.0)
++        env.angle = np.deg2rad(90.0)
++        self.assertAlmostEqual(env._heading_error_penalty(), 2.0)
++
+     def test_speed_margin_penalty_is_quadratic_and_bounded(self):
+@@ -255,6 +267,26 @@ class PaperProtocolFixTests(unittest.TestCase):
+                 saved, types.SimpleNamespace(**current_values)
+             )
+ 
++    def test_legacy_resume_requires_explicit_heading_penalty_migration(self):
++        saved = {
++            name: 1
++            for name in DRIVER.RESUME_INVARIANT_ARGUMENTS
++            if name != "heading_error_penalty_scale"
++        }
++        current_values = dict(saved)
++        current_values["heading_error_penalty_scale"] = 0.0
++        DRIVER.validate_resume_arguments(
++            saved, types.SimpleNamespace(**current_values)
++        )
++        current_values["heading_error_penalty_scale"] = 0.5
++        with self.assertRaisesRegex(
++            ValueError, "heading_error_penalty_scale"
++        ):
++            DRIVER.validate_resume_arguments(
++                saved, types.SimpleNamespace(**current_values)
++            )
++
+     def test_legacy_resume_can_enable_route_start_replay_once(self):
