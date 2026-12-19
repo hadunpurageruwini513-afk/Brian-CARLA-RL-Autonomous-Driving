@@ -1,66 +1,238 @@
-"""Audit the archived evaluation matrix without CARLA or PyTorch."""
+"""Check the published Town07 records offline. Never loads Python pickles."""
+import argparse
+from collections import Counter
 import hashlib
 import json
 import math
-from collections import Counter
-from pathlib import Path
-from statistics import mean
+from pathlib import Path, PurePosixPath
+from statistics import mean, pstdev
+import sys
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-GROUPS = {
-    "G1 PPO": "g1_ppo_seed0_432747",
-    "G2 BC-PPO": "g2_bc_to_ppo_seed0_432747_v1",
-    "A-v1": "a_adaptive_kl_seed0_432747_v1",
-    "A-v2": "a_adaptive_kl_seed0_v2",
-    "G2+B": "branch_b_g2",
-    "G2+mix": "branch_b_g2_no_clamp",
-    "G2+flag": "branch_b_g2_clamp_only",
-    "A-v2+B": "branch_ab_joint",
-}
+DATA = ROOT / "reproduction_artifacts"
+ROUTE = ROOT / "a0_modern/reproduction/routes/route-cycles.json"
+FORMAL = "a0_modern_formal_seed0"
+EVALUATIONS = ("a0_modern_baseline", "a0_modern_v2_lap")
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
+def require(ok, context):
+    if not ok:
+        raise ValueError(str(context))
 
 
-def audit():
-    route = ROOT / "a0_modern/reproduction/routes/route-cycles.json"
-    sha = hashlib.sha256(route.read_bytes()).hexdigest()
-    cycle = json.loads(route.read_bytes())["towns"]["Town07"]["cycle"]
-    target = len(cycle["waypoints"]) * 3 - 2
-    require(target == 3448, "unexpected route target")
-    plan = json.loads((route.parents[1] / "manual_balance_from_ep180_v1.json").read_bytes())
-    require(plan["route_sha256"] == sha, "curriculum mismatch")
-    results = {}
-    for name, folder in GROUPS.items():
-        obj = json.loads((ROOT / "runs" / ("eval_" + folder) / "eval_results.json").read_bytes())
-        rows = obj["episodes"]
-        require(obj["town"] == "Town07" and obj["route_sha256"] == sha, name + ": route")
-        require(len(rows) == obj["episodes_count"] == 10, name + ": count")
-        require(sorted(x["seed"] for x in rows) == list(range(1000, 1010)), name + ": seeds")
-        for row in rows:
-            require(0 < row["steps"] <= 7500, name + ": step count")
-            require(math.isclose(row["route_completion"], min(1, row["waypoint_reached"]/target)), name + ": WP")
-        for key, field in [("reward", "reward"), ("completion", "route_completion"),
-                           ("center_lane_deviation", "center_lane_deviation"), ("waypoint", "waypoint_reached")]:
-            require(math.isclose(mean(x[field] for x in rows), obj[key + "_mean"], rel_tol=1e-6), name + ": " + key)
-        reasons = Counter(x["termination_reason"] for x in rows)
-        require(reasons == obj["termination_distribution"], name + ": reasons")
-        require(obj["success_rate"] == reasons["route_complete"]/10, name + ": successes")
-        if "clamp_triggers_mean" in obj:
-            require(mean(x["clamp_triggers"] for x in rows) == obj["clamp_triggers_mean"], name + ": clamp")
-        results[name] = obj
-    for a, b in [("G2 BC-PPO", "G2+B"), ("G2+B", "G2+mix"), ("G2+B", "G2+flag"), ("A-v2", "A-v2+B")]:
-        require(results[a]["checkpoint_sha256"] == results[b]["checkpoint_sha256"], a + " vs " + b)
-    return results
+def digest(stream):
+    h = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        h.update(block)
+    return h.hexdigest()
+
+
+def file_hash(path):
+    with path.open("rb") as f:
+        return digest(f)
+
+
+def unique_pairs(pairs):
+    data = dict(pairs)
+    require(len(data) == len(pairs), "duplicate JSON key")
+    return data
+
+
+def read(path):
+    obj = json.loads(path.read_bytes(), object_pairs_hook=unique_pairs)
+    verify_finite(obj, path)
+    return obj
+
+
+def verify_finite(obj, path):
+    if isinstance(obj, float):
+        require(math.isfinite(obj), f"{path} contains a nonfinite value")
+    elif isinstance(obj, (dict, list)):
+        for value in (obj.values() if isinstance(obj, dict) else obj):
+            verify_finite(value, path)
+
+
+def close(actual, expected, label):
+    require(math.isclose(actual, expected, rel_tol=1e-9, abs_tol=1e-10), label)
+
+
+def check_clock(row, key):
+    require(row["steps"] > 0 and row["wall_seconds"] > 0, key)
+    close(row["control_frequency_hz"], row["steps"] / row["wall_seconds"], key)
+
+
+def check_training(folder, route_sha, target, checkpoints):
+    config = read(folder / "run_manifest.json")
+    args = config["arguments"]
+    require(config["town"] == "Town07" and config["route_sha256"] == route_sha, folder)
+    require(args["seed"] == 0 and args["route_laps"] == 3, folder)
+    rows = read(folder / "episode_metrics.json")
+    log = (folder / "train.log").read_text(encoding="utf-8")
+    entries, repeats = {}, []
+    for line in log.splitlines():
+        if not line.startswith("TRAIN_EPISODE "):
+            continue
+        record = dict(item.split("=", 1) for item in line.split()[1:])
+        episode = int(record["episode"])
+        if episode in entries:
+            repeats.append(episode)
+        entries[episode] = record
+    interrupted = folder.name == FORMAL
+    require(repeats == ([751, 752] if interrupted else []), f"Unexpected retries in {folder}")
+    require(set(entries) == set(range(1, len(rows) + 1)), folder)
+    timestep = 0
+    for n, row in enumerate(rows, 1):
+        key = f"{folder.name} episode {n}"
+        check_clock(row, key)
+        event = entries[n]
+        timestep += row["steps"]
+        require(row["episode"] == n and row["timestep"] == int(event["timestep"]) == timestep, key)
+        require(event["reason"] == row["termination_reason"] and event["town"] == "Town07", key)
+        require(float(event["reward"]) == float(f"{row['reward']:.3f}"), key)
+        start, end = row["episode_start_waypoint_index"], row["current_waypoint_index"]
+        require(start == int(event["start_waypoint"]) and 0 <= start <= end <= target, key)
+        require(row["route_target_index"] == target, key)
+        close(row["distance_covered_source_metric"], end - start, key)
+        close(row["route_completion"], end / target, key)
+        require(float(event["completion"]) == float(f"{row['route_completion']:.4f}"), key)
+        close(row["mean_reward_last_5"], mean(r["reward"] for r in rows[max(0, n-5):n]), key)
+
+    for name, ref in checkpoints.items():
+        if (ROOT / name).parent != folder:
+            continue
+        n = ref["episode"]
+        require(0 < n <= len(rows) and rows[n-1]["timestep"] == ref["timestep"], name)
+        require(n == ref["updates"] * args["episodes_per_update"], name)
+    last = checkpoints[f"reproduction_artifacts/{folder.name}/latest.pt"]
+    if interrupted:
+        require("RuntimeError: environment step failed" in log and last["episode"] == len(rows)-1, folder)
+    else:
+        require("PAPER_PROTOCOL_TRAINING_TARGET_REACHED" in log and last["episode"] == len(rows), folder)
+    return rows, args["output_dir"]
+
+
+def check_eval(obj, policy_sha, output, route_sha, target):
+    rows = obj["episodes"]
+    require(obj["checkpoint"] == output + "/best.pt" and obj["checkpoint_sha256"] == policy_sha, output)
+    require(obj["town"] == "Town07" and obj["route_sha256"] == route_sha, output)
+    require(obj["episodes_count"] == len(rows) == 10 and obj["seed_range"] == [1000, 1009], output)
+    for n, row in enumerate(rows, 1):
+        label = f"{output} eval {n}"
+        require(row["episode"] == n and row["seed"] == 999 + n, label)
+        check_clock(row, label)
+        require(0 <= row["waypoint_reached"] <= target and row["center_lane_deviation"] >= 0, label)
+        close(row["route_completion"], row["waypoint_reached"] / target, label)
+    for field, prefix in (("reward", "reward"), ("waypoint_reached", "waypoint"),
+                          ("route_completion", "completion"), ("center_lane_deviation", "center_lane_deviation")):
+        values = [row[field] for row in rows]
+        for stat, func in (("mean", mean), ("std", pstdev), ("max", max), ("min", min)):
+            metric = f"{prefix}_{stat}"
+            if stat in ("mean", "std") or metric in obj:
+                close(obj[metric], func(values), f"{output} {metric}")
+    reasons = Counter(r["termination_reason"] for r in rows)
+    require(obj["termination_distribution"] == reasons, output)
+    close(obj["success_rate"], reasons["route_complete"] / len(rows), output)
+    return f"{len(rows)} episodes, WP {obj['waypoint_mean']:.1f}, progress {obj['completion_mean']:.2%}, " \
+           f"reward {obj['reward_mean']:.2f}, deviation {obj['center_lane_deviation_mean']:.4f}, {dict(reasons)}"
+
+
+def check_packages(packages, assets_dir):
+    expected = "".join(f"{v['sha256']}  {k}\n" for k, v in sorted(packages.items()))
+    require((ROOT / "SHA256SUMS").read_text(encoding="utf-8") == expected, "SHA256SUMS mismatch")
+    members = {}
+    for name, pack in packages.items():
+        for key, sha in pack["members"].items():
+            require(key not in members and sha not in members.values(), f"duplicate member {key}")
+            members[key] = sha
+            path = ROOT / key
+            if path.exists():
+                require(file_hash(path) == sha, f"unpacked file mismatch {path}")
+        if assets_dir is None:
+            continue
+        path = assets_dir / name
+        require(file_hash(path) == pack["sha256"], path)
+        with ZipFile(path) as archive:
+            require(sorted(archive.namelist()) == sorted(pack["members"]), f"unexpected entries in {name}")
+            for key, sha in pack["members"].items():
+                with archive.open(key) as stream:
+                    require(digest(stream) == sha, key)
+    if assets_dir:
+        print(f"Release bytes checked: {len(packages)} ZIPs, {len(members)} unique members.")
+    else:
+        print("Local records and manifest only. ZIP files not checked. Pass --assets-dir for release verification.")
+    return members
+
+
+def check_demo(path, obj, members, checkpoints, outputs):
+    prefix = path.parent.relative_to(ROOT).as_posix()
+    media = prefix + "/" + PurePosixPath(obj["output_gif"]).name
+    require(obj["town"] == "Town07" and obj["role"].startswith("demo-only"), path)
+    require(members[media] == obj["gif_sha256"] and obj["gif_bytes"] > 0, path)
+    require(obj["frames_retained"] > 0 and
+            obj["frames_retained"] + obj["frames_dropped_by_bound"] == obj["camera_callbacks"], path)
+    if path.parent.name in outputs:
+        checkpoint = prefix + "/best.pt"
+        require(obj["checkpoint"] == outputs[path.parent.name] + "/best.pt", path)
+        for field in ("episode", "timestep", "updates"):
+            require(obj["checkpoint_" + field] == checkpoints[checkpoint][field], path)
+    else:
+        checkpoint = "preTrained_models/ppo/Town07/ppo_policy_10_.pth"
+        require(obj["checkpoint"].endswith("/" + checkpoint), path)
+    require(members[checkpoint] == obj["checkpoint_sha256"], path)
+    return media
+
+
+def audit(assets_dir=None):
+    spec = read(ROOT / "docs/evidence.json")
+    pinned = spec["records"]
+    actual = {f.relative_to(ROOT).as_posix() for f in DATA.rglob("*")
+              if f.is_file() and f.suffix.lower() in {".json", ".txt", ".log", ".csv"}}
+    require(actual == set(pinned), f"archive mismatch {actual ^ set(pinned)}")
+    for name, sha in pinned.items():
+        require(file_hash(ROOT / name) == sha, f"record changed {name}")
+    route_sha = file_hash(ROUTE)
+    require(route_sha == spec["route_sha256"], "route hash")
+    waypoints = read(ROUTE)["towns"]["Town07"]["cycle"]["waypoints"]
+    target = len(waypoints) * 3 - 2
+    require(target == 3448, "route length")
+    for plan in ROUTE.parents[1].glob("*curriculum*.json"):
+        require(read(plan)["route_sha256"] == route_sha, plan)
+    require(read(ROUTE.parents[1] / "manual_balance_from_ep180_v1.json")["route_sha256"] == route_sha,
+            "balance plan")
+    for path in DATA.rglob("route-cycles.json"):
+        require(file_hash(path) == route_sha, path)
+
+    members = check_packages(spec["packages"], assets_dir)
+    checkpoints = spec["checkpoints"]
+    require(set(checkpoints) == {k for k in members if k.endswith(".pt")}, "checkpoint inventory")
+    outputs = {}
+    for path in sorted(DATA.rglob("episode_metrics.json")):
+        rows, output = check_training(path.parent, route_sha, target, checkpoints)
+        name = path.parent.name
+        outputs[name] = output
+        suffix = " [interrupted, latest.pt covers 910]" if name == FORMAL else ""
+        print(f"Train {name}: {len(rows)} rows, {rows[-1]['timestep']} steps{suffix}")
+
+    evaluations = sorted(DATA.rglob("eval_results.json"))
+    require(tuple(p.parent.name for p in evaluations) == EVALUATIONS, "unexpected evaluations")
+    require(len({file_hash(p) for p in evaluations}) == len(evaluations), "duplicate evaluations")
+    for path in evaluations:
+        name = path.parent.name
+        policy = members[f"reproduction_artifacts/{name}/best.pt"]
+        print(f"Eval {name}: " + check_eval(read(path), policy, outputs[name], route_sha, target))
+
+    demos = sorted(DATA.rglob("*demo.json"))
+    gifs = [check_demo(p, read(p), members, checkpoints, outputs) for p in demos]
+    require(len(gifs) == len(set(gifs)) == 5, "duplicate or missing videos")
+    require(set(gifs) == {k for k in members if k.endswith(".gif")}, "unmatched videos")
+    print(f"Checked {len(pinned)} source files and {len(gifs)} demo associations. No simulator run.")
 
 
 if __name__ == "__main__":
-    print("group      ckpt       WP      RC     dev    return     Hz   end reasons")
-    for label, d in audit().items():
-        hz = mean(row["control_frequency_hz"] for row in d["episodes"])
-        print(f"{label:10} {d['checkpoint_sha256'][:8]} {d['waypoint_mean']:5.1f} "
-              f"{d['completion_mean']:7.2%} {d['center_lane_deviation_mean']:7.4f} "
-              f"{d['reward_mean']:8.2f} {hz:6.2f}  {d['termination_distribution']}")
-    print("OK: 8 groups / 80 recorded episodes. Metadata and arithmetic only.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets-dir", type=Path, help="directory with the five published ZIPs")
+    try:
+        audit(parser.parse_args().assets_dir)
+    except (ValueError, KeyError, IndexError, TypeError, OSError, BadZipFile) as exc:
+        sys.exit(f"Audit failed: {exc}")

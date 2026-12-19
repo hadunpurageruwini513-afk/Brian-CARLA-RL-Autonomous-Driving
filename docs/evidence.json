@@ -1,0 +1,126 @@
+{
+  "source_commit": "b39b5422c6f8bd21b8fb1832e33ecc9c8c58b079",
+  "route_sha256": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+  "records": {
+    "reproduction_artifacts/a0_modern_baseline/demo.json": "9236fc5aa092a5c4d4236db81a2b73bb2b158371c1d95e1b626196c051c78c1f",
+    "reproduction_artifacts/a0_modern_baseline/episode_metrics.json": "9c75d4d3fc505ce743ff8042ca3667a83fd66e7ff3fc9dfd35551e4d2f29e048",
+    "reproduction_artifacts/a0_modern_baseline/eval_results.json": "b7353da104aa9996f675c847543e9b5daa26b6ce9831f4a179f27382b1ed9a7e",
+    "reproduction_artifacts/a0_modern_baseline/run_manifest.json": "b586863f2123ea9f68e53d1c81bca0a79322d2503c8fdea7d8e866d204408f9c",
+    "reproduction_artifacts/a0_modern_baseline/train.log": "9711ea89ad319ceca786d5052915202dc8bdb0c67f8049844a1135f2aa89bec7",
+    "reproduction_artifacts/a0_modern_final_baseline/episode_metrics.json": "518cacb2d340dbc41f56b917812a33565cb75aedf592635a4e00457353646dda",
+    "reproduction_artifacts/a0_modern_final_baseline/route-cycles.json": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+    "reproduction_artifacts/a0_modern_final_baseline/run_manifest.json": "19b85fab4261ab461e4601820880817becf7fb8335c8bbe42b8a4328ba8d4948",
+    "reproduction_artifacts/a0_modern_final_baseline/train.log": "b135c357e760cd53d9eff3dd9ba252ba980af09a86138fc91e6445fca6cccf62",
+    "reproduction_artifacts/a0_modern_final_baseline/v3_demo.json": "564fadbd8a52cbaf6571bdcc9926c5e80c7a5cb636fc3dff72e40801bc196336",
+    "reproduction_artifacts/a0_modern_formal_seed0/episode_metrics.json": "b4a97424064ba852f504e49d0f3e9cc0375f48cf3b235be384fe74ceb21c6ae3",
+    "reproduction_artifacts/a0_modern_formal_seed0/route-cycles.json": "8bdb63fc818bf4ee96e77afbd4cf4bd7390c6571a275832cee717d06b9502a3f",
+    "reproduction_artifacts/a0_modern_formal_seed0/run_manifest.json": "690a289e3a9f79ba338097fcaa76bbe753a754515e0df3f108f6d450212083e7",
+    "reproduction_artifacts/a0_modern_formal_seed0/train.log": "568f0c8e5de1ddbfb1fee43e7cdbfd9ede72bb9bbd21a67db30cfa022c845d53",
+    "reproduction_artifacts/a0_modern_v2_lap/demo.json": "c8ff7468f01774fe2c7e202e34c4e613ef063e9dee87264332ca2f90f56bdf51",
+    "reproduction_artifacts/a0_modern_v2_lap/episode_metrics.json": "7cb922a71d953714f85faca4c895eecd6b6939baad3126dd6da952a78f5d4d6f",
+    "reproduction_artifacts/a0_modern_v2_lap/eval_results.json": "9daf828bca8b784c83d62f1de9b0c6bff6363515d900a41bdff4d785e25d74f9",
+    "reproduction_artifacts/a0_modern_v2_lap/exit-code.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "reproduction_artifacts/a0_modern_v2_lap/run_manifest.json": "bbca4ec755de235a17589f6830fb5ef055c4e5c042c847d293ad2322f651e1a4",
+    "reproduction_artifacts/a0_modern_v2_lap/train.log": "0d356b156fe4d9f95ed31aef6b3e8cc3d8d78c075012af2211bd59984bfdde97",
+    "reproduction_artifacts/demos/paper-protocol/demo.json": "97951fadbe20a55610ffb1759948886849db8eb9013c4e651708a4ff26d57310",
+    "reproduction_artifacts/demos/source-faithful/demo.json": "8f1080927844c92f97bdf5bb287d5f4e639f8cfb678eeeb093f607bfea161a18"
+  },
+  "checkpoints": {
+    "reproduction_artifacts/a0_modern_baseline/best.pt": {
+      "episode": 80,
+      "timestep": 23426,
+      "updates": 8
+    },
+    "reproduction_artifacts/a0_modern_baseline/latest.pt": {
+      "episode": 90,
+      "timestep": 28469,
+      "updates": 9
+    },
+    "reproduction_artifacts/a0_modern_final_baseline/best.pt": {
+      "episode": 20,
+      "timestep": 17624,
+      "updates": 2
+    },
+    "reproduction_artifacts/a0_modern_final_baseline/latest.pt": {
+      "episode": 180,
+      "timestep": 159573,
+      "updates": 18
+    },
+    "reproduction_artifacts/a0_modern_formal_seed0/best.pt": {
+      "episode": 890,
+      "timestep": 376704,
+      "updates": 89
+    },
+    "reproduction_artifacts/a0_modern_formal_seed0/latest.pt": {
+      "episode": 910,
+      "timestep": 387158,
+      "updates": 91
+    },
+    "reproduction_artifacts/a0_modern_formal_seed0/milestone-steps-0300000.pt": {
+      "episode": 740,
+      "timestep": 304214,
+      "updates": 74
+    },
+    "reproduction_artifacts/a0_modern_v2_lap/best.pt": {
+      "episode": 80,
+      "timestep": 70345,
+      "updates": 8
+    },
+    "reproduction_artifacts/a0_modern_v2_lap/latest.pt": {
+      "episode": 80,
+      "timestep": 70345,
+      "updates": 8
+    },
+    "reproduction_artifacts/a0_modern_v2_lap/milestone-steps-0000000.pt": {
+      "episode": 10,
+      "timestep": 4331,
+      "updates": 1
+    }
+  },
+  "packages": {
+    "driving-demos.zip": {
+      "sha256": "cfd3e0fead8b9806a112b219307b7ca675bf7bf66a424f1e61681bed2ab5f8f4",
+      "members": {
+        "reproduction_artifacts/a0_modern_baseline/town07_a0_modern_demo.gif": "87e26fb4f49b72211e22f58fc93f47f660ec61eebf7b75d439ed35ffe6d412d3",
+        "reproduction_artifacts/a0_modern_final_baseline/town07_a0_modern_v3_final_demo.gif": "fdc73a214b9f76a0ebea87b7157053a035286f586837e694030848e41fb08882",
+        "reproduction_artifacts/a0_modern_v2_lap/town07_a0_modern_v2_demo.gif": "5e47f75d3960e5dfc1c0ab052a3cc8d8eb40a32ce3132b8e6e87603d5fa4f600",
+        "reproduction_artifacts/demos/paper-protocol/town07-paper-author.gif": "c30ede1a7e5777853a6b546a7ac33c471afbb10bd8e925af766b9f91d92563c4",
+        "reproduction_artifacts/demos/source-faithful/town07-source-author.gif": "8e7290c6424bd68e396df890e49a4bf2e0c004496d14318bad55ba1f70374f37"
+      }
+    },
+    "encoder.zip": {
+      "sha256": "1f50d828f95435c84758132d3862d740f524f4a8a0d2465f11be63f83edd12d0",
+      "members": {
+        "a0_modern/autoencoder/model/var_encoder_model.pth": "6e765f9e373451b26072f2aea903841951547ff81cbebc7dccadd2ce4b64a4a4"
+      }
+    },
+    "ppo-checkpoints.zip": {
+      "sha256": "6fbd47c9a39038b6977e96d66dc4ffb54698967c696127d893b00faf8bc2ae87",
+      "members": {
+        "reproduction_artifacts/a0_modern_baseline/best.pt": "dcf6f7402defbfff249e876c76451e8c4e8ba69dfbb95c2b675f8d8184acfea3",
+        "reproduction_artifacts/a0_modern_baseline/latest.pt": "1fb26a5fcf81213fd6ff199eb5f3d46f91c45d461d77466e0b7a57f2f57bfd8e",
+        "reproduction_artifacts/a0_modern_final_baseline/best.pt": "fe12b54392e84d0231e41a8b88c40dd14d4f27b8244a3699f9590a1172e56af7",
+        "reproduction_artifacts/a0_modern_final_baseline/latest.pt": "03a68f470624363dbe47fbff6efcbeb8515d4d931e3dcb5d5708b0bbe4359f3c",
+        "reproduction_artifacts/a0_modern_formal_seed0/best.pt": "18e003a2382f71f1eb2195a0fac134d66c061bc76d74cb29b15d4ac069561dc4",
+        "reproduction_artifacts/a0_modern_formal_seed0/latest.pt": "6ec92f8eeb054af721c1e1644df21d8184d6ce9a277351f7aa3a481df9937494",
+        "reproduction_artifacts/a0_modern_formal_seed0/milestone-steps-0300000.pt": "97dcb2c7ab394b49969672d25be4c72693f6670b87bc568ec01767a05b863876",
+        "reproduction_artifacts/a0_modern_v2_lap/best.pt": "d299c5f2e98af6fd5bbc492ab56b8900d7b29d27078b1f63ad142d198866573d",
+        "reproduction_artifacts/a0_modern_v2_lap/latest.pt": "774fba497f5fbdbddfceb07a0188dfaed9cde495b4bcd199a3822dfe9f11d0d2",
+        "reproduction_artifacts/a0_modern_v2_lap/milestone-steps-0000000.pt": "b62e1404570a325e7fad8cb0c41c765e5bc2558f112be69834f5ea8ced95c054"
+      }
+    },
+    "upstream-reference.zip": {
+      "sha256": "3952221289cefbc32b157f303d827dbac06f5c9f2997cb5fce3eb47b1e010525",
+      "members": {
+        "info/figures/map_town7.png": "1d7150960b1371cfd02c440de20d1fe5ca1bebeb39d2414247e9511b5a15c6ee",
+        "preTrained_models/ppo/Town07/ppo_policy_10_.pth": "c84ffeead0c668abeb145437f008deaae4e0b85b4f4f9a2c241eb5cf05314468"
+      }
+    },
+    "vae-reconstruction.zip": {
+      "sha256": "7cc07940f7148a224042117ee041911920ae5230ceaa34d1ac4c522e42eeb02d",
+      "members": {
+        "a0_modern/autoencoder/model/var_autoencoder.pth": "8fccb19498bcce295b12d886fd23015f7d53a89cc72cfd568f0876c08c3b6bc1"
+      }
+    }
+  }
+}

@@ -94,85 +94,42 @@ def print_report():
         return
 
     current = all_recent[-1]
-    recent_10 = all_recent[-10:] if len(all_recent) >= 10 else all_recent
-    ts = current.get("timestep", 0)
-    progress_pct = (ts / TOTAL_TIMESTEPS) * 100.0
-
-    # ================= 1. 仿真步数与预算 =================
-    print(f"\n【一、 仿真步数与预算推进】")
-    print(f"   • 当前仿真步数: {ts:,} / {TOTAL_TIMESTEPS:,} 步")
-    print(f"   • 预算完成进度: {progress_pct:.2f}%")
-    print(f"   • 累计完成回合: {current.get('episode', 0)} 回合 (有效样本库: {total_episodes})")
-    print(f"   • 动作标准差 (Action Std): {current.get('action_std', 0.2):.3f} (阶段探索噪声带宽)")
-
-    # ================= 2. 奖励的变化趋势 =================
-    rewards_10 = [x.get("reward", 0.0) for x in recent_10]
-    avg_rew_10 = sum(rewards_10) / len(rewards_10) if rewards_10 else 0.0
-    min_rew_10 = min(rewards_10) if rewards_10 else 0.0
-    max_rew_10 = max(rewards_10) if rewards_10 else 0.0
-    
-    # 对比前一个 10 回合窗口
-    trend_desc = "基准窗口稳定"
-    if len(all_recent) >= 20:
-        prev_10 = all_recent[-20:-10]
-        prev_rew = sum(x.get("reward", 0.0) for x in prev_10) / len(prev_10)
-        delta = avg_rew_10 - prev_rew
-        trend_desc = f"近10回合均值较前一窗口 ({prev_rew:.1f}) {'激增 +' if delta > 100 else '上升 +' if delta >= 0 else '回调 '}{delta:.1f}"
-
-    # 起点发车历史最高单回合奖励
-    start0_all = [x for x in all_recent if x.get("episode_start_waypoint_index") == 0]
-    start0_max_rew = max([x.get("reward", 0.0) for x in start0_all]) if start0_all else 0.0
-
-    print(f"\n【二、 奖励的变化趋势分析】")
-    print(f"   • 近 10 回合平均奖励: {avg_rew_10:.2f} (区间: [{min_rew_10:.1f}, {max_rew_10:.1f}])")
-    print(f"   • 动态趋势研判: {trend_desc}")
-    print(f"   • 起点完整驾驶单轮最高奖励: {start0_max_rew:.2f}")
-    if avg_rew_10 > 1000.0:
-        print(f"   • 学术评价: [强劲上升] 策略在多路段综合收益突破千分关卡，进入高效正反馈爬坡期。")
-    elif avg_rew_10 > 500.0:
-        print(f"   • 学术评价: [平稳上升] 策略处于特征巩固期，单项路段收益稳步累加。")
+    recent = all_recent[-10:]
+    print(f"累计记录 {total_episodes} 条，最新回合 {current.get('episode', '缺失')}")
+    ts = current.get("timestep")
+    if ts is not None:
+        print(f"累计仿真步数 {ts:,} / {TOTAL_TIMESTEPS:,}，预算进度 {ts/TOTAL_TIMESTEPS:.2%}")
     else:
-        print(f"   • 学术评价: [震荡调整] 策略在复杂路段反复试探，等待关键策略更新。")
+        print("累计仿真步数缺失")
 
-    # ================= 3. 居中稳定性深度评估 =================
-    devs_10 = [x.get("center_lane_deviation", 0.0) for x in recent_10]
-    avg_dev_10 = sum(devs_10) / len(devs_10) if devs_10 else 0.0
-    min_dev_10 = min(devs_10) if devs_10 else 0.0
-    max_dev_10 = max(devs_10) if devs_10 else 0.0
+    for field, label in (("reward", "奖励"), ("center_lane_deviation", "车道中心偏移 m")):
+        values = [r[field] for r in recent if r.get(field) is not None]
+        if values:
+            print(f"近 {len(recent)} 回合平均{label} {sum(values)/len(values):.4f}，有效 {len(values)} 条")
+        else:
+            print(f"近 {len(recent)} 回合{label}缺失")
 
-    print(f"\n【三、 居中稳定性深度评估】")
-    print(f"   • 近 10 回合平均车道中心偏差: {avg_dev_10:.4f} m (极佳区间: 0.16m ~ 0.73m)")
-    print(f"   • 最优工况居中表现: {min_dev_10:.4f} m (在直道与轻微过渡段已展现高精度拟人化居中)")
-    print(f"   • 最劣工况居中表现: {max_dev_10:.4f} m (多发生于急弯外抛临界瞬间)")
-    if avg_dev_10 < 0.45:
-        print(f"   • 稳定性评价: [高度优良] 车身航向对中极度收敛，未发生蛇形发散。")
-    elif avg_dev_10 < 0.70:
-        print(f"   • 稳定性评价: [良好可控] 直道保持稳定，主要偏差贡献来自高曲率入弯切线。")
-    else:
-        print(f"   • 稳定性评价: [偏差偏大] 动作探索方差较大，横向晃动显著。")
+    start0 = [r["current_waypoint_index"] for r in all_recent
+              if r.get("episode_start_waypoint_index") == 0
+              and r.get("current_waypoint_index") is not None]
+    print(f"近 {len(all_recent)} 条记录从 WP 0 起步的最高终点 " +
+          (f"WP {max(start0)}" if start0 else "无记录"))
+    from collections import Counter, defaultdict
+    reasons = Counter(r.get("termination_reason") or "缺失" for r in recent)
+    print(f"近 {len(recent)} 回合终止原因 {dict(reasons)}")
+    segments = defaultdict(Counter)
+    for row in all_recent:
+        start, end = row.get("episode_start_waypoint_index"), row.get("curriculum_segment_end")
+        if start is not None and end is not None:
+            segments[start, end][row.get("termination_reason") or "缺失"] += 1
+    if not segments:
+        print("没有同时记录课程起点和目标的回合")
+    for (start, end), counts in sorted(segments.items()):
+        print(f"WP {start}–{end} 共 {sum(counts.values())} 回合，"
+              f"达到分段目标 {counts['curriculum_segment_complete']} 次，"
+              f"出界 {counts['offroad']} 次，终止原因缺失 {counts['缺失']} 次")
+    print("=" * 75, flush=True)
 
-    # ================= 4. 路线点突破与攻坚推荐 =================
-    # 分析起点发车路线点突破
-    start0_wps = [x.get("current_waypoint_index", 0) for x in start0_all]
-    max_start0_wp = max(start0_wps) if start0_wps else 0
-    recent_start0_wp = start0_wps[-1] if start0_wps else 0
-
-    # 课程关卡通关情况
-    comp_segs = [x for x in recent_10 if x.get("termination_reason") == "curriculum_segment_complete"]
-    offroad_segs = [x for x in recent_10 if x.get("termination_reason") == "offroad"]
-
-    print(f"\n【四、 路线点突破与攻坚推荐】")
-    print(f"   • 起点 (WP 0) 连续航行历史突破: 最高到达 WP {max_start0_wp} (最近一次: WP {recent_start0_wp})")
-    print(f"   • 课程路段通关率: 近 10 回合成功通关 {len(comp_segs)} 次，出界中断 {len(offroad_segs)} 次")
-    print(f"   • 【已攻克路线点推荐】:")
-    print(f"     ✓ WP 280 ~ WP 480 (长直道段: 100% 满额通关，居中极佳)")
-    print(f"     ✓ WP 740 ~ WP 840 (后半直道段: 100% 满额通关，居中 0.37m)")
-    print(f"     ✓ WP 930 ~ WP 1055 (终点直道段: 100% 满额通关，居中 0.16m)")
-    print(f"   • 【核心瓶颈路线点攻坚推荐】:")
-    print(f"     ⚠ WP 265 ~ WP 272 (全图最大急弯): 起点发车已成功从 WP 50 攻坚至 WP 269，正处于击穿 WP 270 的关键临界期！")
-    print(f"     ⚠ WP 440 ~ WP 530 (连续 S 弯过渡区): 出界率较高，属于后续需要重点强化的路标段。")
-
-    print(f"{'='*75}\n", flush=True)
 
 def main():
     parser = argparse.ArgumentParser(description="CARLA Town07 PPO Training Monitor")

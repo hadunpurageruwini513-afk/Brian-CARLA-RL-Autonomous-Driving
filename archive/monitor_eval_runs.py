@@ -1,7 +1,10 @@
 import subprocess
 import time
-import os
-import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory, mkdtemp
+from statistics import mean
+from collections import Counter
+import math
 import json
 
 TARGET_RUNS = [
@@ -19,15 +22,49 @@ def run_ssh(cmd, timeout=15):
     except Exception as e:
         return str(e), -1
 
+def fetch_summary(name, remote_path):
+    """Publish a local snapshot only after a fresh, successful, complete transfer."""
+    with TemporaryDirectory() as tmp:
+        candidate = Path(tmp) / "eval_results.json"
+        result = subprocess.run(["scp", f"Auto2:{remote_path}/eval_results.json", str(candidate)])
+        if result.returncode:
+            raise ValueError(f"scp exited {result.returncode}")
+        raw = candidate.read_bytes()
+        obj = json.loads(raw)
+        rows = obj["episodes"]
+        if len(rows) != 10 or obj["episodes_count"] != len(rows):
+            raise ValueError("expected ten completed episodes")
+        if sorted(row["seed"] for row in rows) != list(range(1000, 1010)):
+            raise ValueError("unexpected or repeated seeds")
+        terms = Counter(row["termination_reason"] for row in rows)
+        if obj["termination_distribution"] != terms:
+            raise ValueError("termination counts disagree")
+        summary = {}
+        for prefix, key in (("reward", "reward"), ("waypoint", "waypoint_reached"),
+                            ("completion", "route_completion"),
+                            ("center_lane_deviation", "center_lane_deviation")):
+            value = mean(row[key] for row in rows)
+            if not math.isfinite(value) or not math.isclose(value, obj[prefix + "_mean"]):
+                raise ValueError(f"invalid {prefix} mean")
+            summary[prefix] = value
+        dest = Path("experiments") / "incoming"
+        dest.mkdir(exist_ok=True, parents=True)
+        target = Path(mkdtemp(prefix=name + "-", dir=dest)) / candidate.name
+        target.write_bytes(raw)
+        print(f"[Downloaded] {target} (weight association not checked)")
+        print("Means", summary, "Terminations", dict(terms))
+        print("Clamp triggers (recorded mean)", obj.get("clamp_triggers_mean", "unavailable"))
+
+
 def main():
-    print("Monitor started. Tracking 4 evaluation runs on Auto2...", flush=True)
+    print(f"Tracking {len(TARGET_RUNS)} evaluation runs on Auto2...", flush=True)
     seen_lines = set()
     completed_runs = set()
 
     while True:
         # Check active evaluate process
         ps_out, _ = run_ssh("ps aux | grep evaluate_a0_modern | grep -v grep")
-        
+
         # Check each target run
         for name, remote_path in TARGET_RUNS:
             # Check log file
@@ -42,33 +79,17 @@ def main():
 
             # Check if this run has completed (only via 'Evaluation complete' in log)
             if name not in completed_runs:
-                check_done, _ = run_ssh(f"grep -q 'Evaluation complete' {remote_path}/eval.log 2>/dev/null && echo COMPLETE")
-                if "COMPLETE" in check_done:
-                    print(f"\n==========================================", flush=True)
-                    print(f">>> [COMPLETE] {name} finished! Syncing JSON...", flush=True)
-                    local_dir = os.path.join("runs", name)
-                    os.makedirs(local_dir, exist_ok=True)
-                    local_json = os.path.join(local_dir, "eval_results.json")
-                    subprocess.run(["scp", f"Auto2:{remote_path}/eval_results.json", local_json])
-                    completed_runs.add(name)
-                    
-                    if os.path.exists(local_json):
-                        try:
-                            with open(local_json, 'r') as f:
-                                d = json.load(f)
-                            print(f">>> SUMMARY for {name}:", flush=True)
-                            print(f"    Mean Reward: {d.get('reward_mean', 0):.2f} +/- {d.get('reward_std', 0):.2f}", flush=True)
-                            print(f"    Mean WP: {d.get('waypoint_mean', 0):.1f} | Max WP: {d.get('waypoint_max', 0)}", flush=True)
-                            print(f"    Mean Completion: {d.get('completion_mean', 0)*100:.2f}%", flush=True)
-                            print(f"    Lane Deviation: {d.get('center_lane_deviation_mean', 0):.4f}m", flush=True)
-                            print(f"    Clamp Triggers: {d.get('clamp_triggers_mean', 0):.1f} ({d.get('clamp_trigger_rate_mean', 0)*100:.3f}%)", flush=True)
-                            print(f"    Terminations: {d.get('termination_distribution', {})}", flush=True)
-                        except Exception as e:
-                            print(f"    Error reading JSON: {e}", flush=True)
-                    print(f"==========================================\n", flush=True)
+                check_done, check_code = run_ssh(f"grep -q 'Evaluation complete' {remote_path}/eval.log 2>/dev/null && echo COMPLETE")
+                if check_done == "COMPLETE" and check_code == 0:
+                    try:
+                        fetch_summary(name, remote_path)
+                    except (OSError, KeyError, ValueError, TypeError) as exc:
+                        print(f"[Incomplete] {name} — {exc}", flush=True)
+                    else:
+                        completed_runs.add(name)
 
         if len(completed_runs) == len(TARGET_RUNS):
-            print(">>> ALL 4 EVALUATION RUNS ARE COMPLETE! Exiting monitor.", flush=True)
+            print(f"Downloaded {len(completed_runs)} complete logs. Check matching policies separately.", flush=True)
             break
 
         # Check if process is gone and not all completed

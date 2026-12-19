@@ -8,23 +8,32 @@ cd Brian-CARLA-RL-Autonomous-Driving
 python3 tools/audit_town07.py
 ```
 
-## 下载哪些文件
+## 下载与核验
 
-[Release v1.0.0](https://github.com/hadunpurageruwini513-afk/Brian-CARLA-RL-Autonomous-Driving/releases/tag/v1.0.0) 里的压缩包都从仓库根目录解压。请先对照 [校验清单](../SHA256SUMS) 核验下载。权重文件涉及 Python 反序列化，只加载可信来源。
+[Release v1.1.0](https://github.com/hadunpurageruwini513-afk/Brian-CARLA-RL-Autonomous-Driving/releases/tag/v1.1.0) 的文件按用途拆分。ZIP 内的路径均相对仓库根目录。
 
-| 文件 | 内容 |
+| 文件 | 用途 |
 |---|---|
-| modern-models.zip | 14 个文件，含现代 VAE 和本地保留的几批历史 PPO 权重。离线算法测试需要其中的编码器。 |
-| town07-demos.zip | 9 个历史 GIF/MP4，按各次运行放回 reproduction_artifacts。 |
-| upstream-weights.zip | 旧版 VAE、预训练 PPO/DDQN 及历史恢复文件。 |
-| vae-images.zip | autoencoder/dataset 下 14,000 张图像和 reconstructed 下 2,000 张重建图，来自上游。未包含现代 BC 专家轨迹。 |
-| upstream-figures.zip | 上游 info 目录的图表和示例 GIF。原论文见 [上游项目](https://github.com/idreesshaikh/Autonomous-Driving-in-Carla-using-Deep-Reinforcement-Learning)。 |
+| encoder.zip | 冻结的 95 维编码器，供现代线离线测试和评估使用。 |
+| ppo-checkpoints.zip | 4 条历史训练记录对应的 10 个 PPO 检查点。V3 没有单独的十回合评估。 |
+| driving-demos.zip | 3 段早期现代版 PPO 演示和 2 段上游权重演示，只供定性查看。 |
+| upstream-reference.zip | 上游 Town07 策略和上游地图底图。 |
+| vae-reconstruction.zip | 含解码器的完整 VAE 权重。此包不提供独立测试集。 |
 
-完整下载可用 `gh release download v1.0.0 --pattern '*.zip'` 和 `sha256sum -c SHA256SUMS`。若只做现代实验，使用下列命令。
+[校验清单](../SHA256SUMS) 固定压缩包哈希。[证据清单](evidence.json) 还固定了每个成员的哈希。以下检查只读取文件，使用 Python 3.10 或更新版本，无需加载 PyTorch 模型。请使用空的下载目录，避免混入旧版附件。
 
 ```bash
-curl -fL -o modern-models.zip https://github.com/hadunpurageruwini513-afk/Brian-CARLA-RL-Autonomous-Driving/releases/download/v1.0.0/modern-models.zip
-grep '  modern-models.zip$' SHA256SUMS | sha256sum -c - && unzip -n modern-models.zip
+D=$(mktemp -d)
+gh release download v1.1.0 --repo hadunpurageruwini513-afk/Brian-CARLA-RL-Autonomous-Driving --pattern '*.zip' --dir "$D"
+python3 tools/audit_town07.py --assets-dir "$D"
+python3 -m unittest discover -s tools -p 'test_audit_town07.py'
+```
+
+需要执行现代线时，在新的检出目录核验成功后继续。权重涉及 Python 反序列化，只加载可信来源。演示和上游参考包是可选附件。
+
+```bash
+unzip -n "$D/encoder.zip"
+unzip -n "$D/ppo-checkpoints.zip"
 python3.10 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cu124
@@ -32,7 +41,7 @@ python -m pip install -r a0_modern/requirements.txt
 (cd a0_modern && python -m unittest test_a0_modern_contracts test_innovations_contracts test_manual_curriculum_contracts)
 ```
 
-CPU 测试可跳过 CUDA 专用安装行。发布时在 Windows、Python 3.12、CPU 环境验证了这 12 项测试。请指定上面的测试模块，部分历史 test 脚本在导入时就连接仿真器。没有在本次发布中重跑闭环训练。
+离线测试需要 CARLA Python 包，无须启动仿真服务器。发布前在 Windows 的 Python 3.12、PyTorch 2.5.1 CPU、CARLA Python 0.9.16 环境验证了上述 12 项测试。请指定列出的模块，部分历史脚本导入时即连接仿真器。
 
 ## 连接 CARLA，先做一次短评估
 
@@ -43,13 +52,13 @@ P="$PWD/a0_modern"
 R="$P/reproduction/routes/route-cycles.json"
 mkdir -p experiments
 O=$(mktemp -d "$PWD/experiments/town07-XXXXXXXX")
-CK="$PWD/reproduction_artifacts/a0_modern_final_baseline/best.pt"
+CK="$PWD/reproduction_artifacts/a0_modern_v2_lap/best.pt"
 python "$P/evaluate_a0_modern.py" --project-root "$P" --town Town07 \
   --checkpoint "$CK" --route-file "$R" --episodes 1 --episode-length 200 \
   --output-json "$O/smoke.json" --disable-dual-stream --disable-guardrail-clamp
 ```
 
-示例使用历史权重 FE12B543，只检查流程。首页矩阵中的四个检查点与它的 SHA-256 均不同。请保留本终端的 P、R、O 变量用于后续命令。训练输出请使用全新目录。
+示例使用 V2 的历史权重 d299c5f2，只检查流程。这是用当前代码进行的新运行，不应写回历史记录。请保留本终端的 P、R、O 变量用于后续命令。训练输出请使用全新目录。
 
 ## 采集仿真示范与训练 BC
 
@@ -80,7 +89,7 @@ train=(python "$P/train_a0_modern.py" --project-root "$P" --town Town07
   --enable-adaptive-kl --expert-policy-path "$BC" --beta-kl 0.5 --lambda-curv 2
 ```
 
-下面的例子固定使用每组 latest.pt。记录中曾同时出现 latest 和 best，若要做正式比较，应预先固定选模规则。每个开关组合使用独立 JSON 文件，避免评估器按检查点哈希恢复了其他配置的记录。
+下面的例子固定使用每组 latest.pt。正式比较应预先固定选模规则。每个开关组合使用独立 JSON 文件，避免评估器按检查点哈希恢复了其他配置的记录。
 
 ```bash
 eval_cmd=(python "$P/evaluate_a0_modern.py" --project-root "$P" --town Town07
@@ -117,6 +126,8 @@ python "$P/record_a0_modern_demo.py" --project-root "$P" --town Town07 \
   --output-gif "$O/demo.gif" --output-json "$O/demo.json" --max-frames 900
 ```
 
-## 发布范围
+## 记录新实验
 
-源码以本地工作树快照为准。未分发云端环境、CARLA 二进制、私人运维说明、原论文副本、临时缓存、快捷方式、Git 内部历史或重复整包备份。旧脚本中的绝对路径是历史上下文。下载模型和录像后，可在 reproduction_artifacts/a0_modern_final_baseline 下核对 CHECKSUMS.sha256。该目录的论文说明已移除本机路径，清单中相应文档的哈希已更新。
+每次保存配置、代码提交及未提交差异、原始模型、VAE、路线与专家轨迹哈希。每回合分别记录训练种子、评估种子、实际起点和终点、仿真时间、终止原因、逐步轨迹与原始视频帧号。失败和中断也要保留。对相同权重切换执行控制时，应保持共同的仿真步长、动作频率、起点和预算。
+
+[历史数据说明](history/CARLA_TOWN07_ACADEMIC_AUDIT_REPORT_ZH.md)列出本次发布能核查的范围。配置与历史运行代码版本可能不同，不保证重新运行能得到相同数值。旧版图像划分有训练和测试重复，本版没有把它作为独立评测数据发布。

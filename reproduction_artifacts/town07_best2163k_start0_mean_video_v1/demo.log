@@ -1,6 +1,0 @@
-WARNING: attempting to unsubscribe from stream but sensor wasn't listening: Actor 199 (sensor.camera.semantic_segmentation) 
-WARNING: attempting to unsubscribe from stream but sensor wasn't listening: Actor 200 (sensor.other.collision) 
-WARNING: attempting to unsubscribe from stream but sensor wasn't listening: Actor 201 (sensor.camera.rgb) 
-pygame 2.1.2 (SDL 2.0.16, Python 3.7.16)
-Hello from the pygame community. https://www.pygame.org/contribute.html
-AUTHOR_POLICY_DEMO_COMPLETE /root/autodl-tmp/carla-repro/runs/paper-protocol-camera-curriculum-fix-v1/ppo/demo/town07-best2163k-start0-mean-video-v1/town07-best2163k-start0-mean.gif

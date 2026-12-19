@@ -229,3 +229,9 @@ autoencoder/reconstructed/
 /experiments/
 !reproduction_artifacts/**/train.log
 !reproduction_artifacts/**/demo.log
+# New simulator output stays local until the evidence and model hashes are reviewed.
+/runs/
+/图表/*_绘图数据快照.json
+/图表/*_回合奖励图.svg
+/图表/Town07_课程路线参考底图.*
+/info/figures/map_town7.png

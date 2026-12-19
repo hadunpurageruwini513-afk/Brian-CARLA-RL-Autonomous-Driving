@@ -1,13 +1,11 @@
+"""Generate the standalone route explorer from actual course intervals."""
 import json
 import os
 
-ROUTE_FILE = "a0_modern/reproduction/routes/route-cycles.json"
+from curriculum_map_data import load_map, segment_buttons
+
 OUTPUT_HTML = "图表/Town07_课程路标交互式地图.html"
-
-with open(ROUTE_FILE, "r", encoding="utf-8") as f:
-    route_data = json.load(f)
-
-wps = route_data["towns"]["Town07"]["cycle"]["waypoints"]
+wps, straights, curves = load_map()
 waypoints_compact = [
     {
         "i": idx,
@@ -40,7 +38,7 @@ html_template = """<!DOCTYPE html>
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif; }
         body { background: var(--bg-primary); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; }
-        
+
         /* Sidebar */
         #sidebar {
             width: 380px;
@@ -66,7 +64,7 @@ html_template = """<!DOCTYPE html>
             flex-direction: column;
             gap: 14px;
         }
-        
+
         .card {
             background: rgba(30, 41, 59, 0.7);
             border: 1px solid #334155;
@@ -82,7 +80,7 @@ html_template = """<!DOCTYPE html>
             align-items: center;
             justify-content: space-between;
         }
-        
+
         .btn-group { display: flex; flex-direction: column; gap: 6px; }
         .nav-btn {
             background: #1e293b;
@@ -119,7 +117,7 @@ html_template = """<!DOCTYPE html>
         .badge-orange { background: #7c2d12; color: #fdba74; }
         .badge-cyan { background: #0c4a6e; color: #7dd3fc; }
         .badge-green { background: #14532d; color: #86efac; }
-        
+
         /* Map Area */
         #map-container {
             flex: 1;
@@ -130,7 +128,7 @@ html_template = """<!DOCTYPE html>
         }
         #map-container:active { cursor: grabbing; }
         svg { width: 100%; height: 100%; user-select: none; }
-        
+
         /* Tooltip */
         #tooltip {
             position: absolute;
@@ -145,7 +143,7 @@ html_template = """<!DOCTYPE html>
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
             backdrop-filter: blur(4px);
         }
-        
+
         /* Controls */
         #controls {
             position: absolute;
@@ -175,7 +173,7 @@ html_template = """<!DOCTYPE html>
             font-weight: bold;
         }
         .ctrl-btn:hover { background: #475569; border-color: #38bdf8; }
-        
+
         /* Legend */
         #legend {
             position: absolute;
@@ -200,7 +198,7 @@ html_template = """<!DOCTYPE html>
     <div id="sidebar">
         <div id="sidebar-header">
             <h1>🗺️ Town07 课程路标地图</h1>
-            <p>全长 1150 个 Waypoints | 坐标跨度 ~200m × 360m</p>
+            <p>1,150 个路标 · 按课程配置显示区间</p>
         </div>
         <div id="sidebar-content">
             <div class="card">
@@ -211,73 +209,13 @@ html_template = """<!DOCTYPE html>
                         <span class="badge badge-green">起点</span>
                     </button>
                     <button class="nav-btn" onclick="focusWP(270)">
-                        <span>★ 纯PPO受阻瓶颈 (WP 270)</span>
-                        <span class="badge badge-red">南端急弯</span>
+                        <span>弯道参考点 (WP 270)</span>
+                        <span class="badge badge-red">弯道</span>
                     </button>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-title">🔥 课程第一阶段：高难弯道 (0~120k步)</div>
-                <div class="btn-group">
-                    <button class="nav-btn" onclick="highlightSegment(440, 530, '#fb923c', 'WP 440-530 S弯过渡')">
-                        <span>1. WP 440-530 S弯过渡攻坚区</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(600, 665, '#fb923c', 'WP 600-665 640弯道')">
-                        <span>2. WP 600-665 640大角度弯</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(820, 875, '#fb923c', 'WP 820-875 857急弯')">
-                        <span>3. WP 820-875 857连续弯</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(885, 935, '#fb923c', 'WP 885-935 914弯道')">
-                        <span>4. WP 885-935 914外环弯</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(980, 1030, '#fb923c', 'WP 980-1030 1010转弯')">
-                        <span>5. WP 980-1030 1010转弯</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(1040, 1090, '#fb923c', 'WP 1040-1090 1070转弯')">
-                        <span>6. WP 1040-1090 1070转弯</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(1100, 1145, '#fb923c', 'WP 1100-1145 收尾回环')">
-                        <span>7. WP 1100-1145 回环收尾弯</span>
-                        <span class="badge badge-orange">弯道</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">⚡ 课程第二阶段：直道与整合 (120k~432k步)</div>
-                <div class="btn-group">
-                    <button class="nav-btn" onclick="highlightSegment(280, 480, '#38bdf8', 'WP 280-480 长直道一')">
-                        <span>WP 280-480 长直道一 (通关率100%)</span>
-                        <span class="badge badge-cyan">直道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(740, 840, '#38bdf8', 'WP 740-840 中段直道')">
-                        <span>WP 740-840 中段直道 (通关率100%)</span>
-                        <span class="badge badge-cyan">直道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(930, 1000, '#38bdf8', 'WP 930-1000 后段直道')">
-                        <span>WP 930-1000 后段直道 (通关率100%)</span>
-                        <span class="badge badge-cyan">直道</span>
-                    </button>
-                    <button class="nav-btn" onclick="highlightSegment(1020, 1055, '#38bdf8', 'WP 1020-1055 终点直道')">
-                        <span>WP 1020-1055 终点直道 (通关率100%)</span>
-                        <span class="badge badge-cyan">直道</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="card" style="font-size:0.8rem; color:#94a3b8; line-height:1.5;">
-                <div class="card-title" style="color:#e2e8f0;">💡 实验对照洞察</div>
-                <p>• <b>纯 PPO (基线 G1)</b>：在 WP 0 起步后可高速稳定行驶至 WP 266-269，但无法应对 WP 270 处的极端 90 度右向切弯而冲出路面。</p>
-                <p style="margin-top:6px;">• <b>分支 B (双流引导)</b>：借助模仿流先验与平滑融合，成功攻克 WP 270 并持续向前探索进入 WP 280+ 长直道！</p>
-            </div>
+            """ + segment_buttons(straights, curves) + """
         </div>
     </div>
 
@@ -301,9 +239,9 @@ html_template = """<!DOCTYPE html>
 
         <div id="legend">
             <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div><span>发车起点 (WP 0)</span></div>
-            <div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div><span>出界瓶颈 (WP 270)</span></div>
-            <div class="legend-item"><div class="legend-line" style="background:#fb923c;"></div><span>高难弯道攻坚段</span></div>
-            <div class="legend-item"><div class="legend-line" style="background:#38bdf8;"></div><span>直道巩固加速段</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div><span>弯道参考点 (WP 270)</span></div>
+            <div class="legend-item"><div class="legend-line" style="background:#fb923c;"></div><span>弯道课程</span></div>
+            <div class="legend-item"><div class="legend-line" style="background:#38bdf8;"></div><span>直道课程</span></div>
             <div class="legend-item"><div class="legend-line" style="background:#475569;"></div><span>Town07 循环主道路</span></div>
         </div>
 
@@ -410,7 +348,7 @@ html_template = """<!DOCTYPE html>
             t0.textContent = "🚩 起点 (WP 0)";
             annotations.appendChild(t0);
 
-            // Bottleneck WP 270
+            // Waypoint 270
             const p270 = worldToScreen(waypoints[270].x, waypoints[270].y);
             const c270 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
             c270.setAttribute("cx", p270.x);
@@ -427,13 +365,13 @@ html_template = """<!DOCTYPE html>
             t270.setAttribute("fill", "#f87171");
             t270.setAttribute("font-size", "13px");
             t270.setAttribute("font-weight", "bold");
-            t270.textContent = "★ WP 270 纯PPO瓶颈急弯";
+            t270.textContent = "WP 270";
             annotations.appendChild(t270);
         }
 
         // Segment highlighting
         let currentHighlight = null;
-        function highlightSegment(startWp, endWp, color, label) {
+        function highlightSegment(startWp, endWp, color, label, center = true) {
             currentHighlight = { startWp, endWp, color, label };
             let d = "";
             for (let i = startWp; i <= endWp; i++) {
@@ -447,13 +385,13 @@ html_template = """<!DOCTYPE html>
 
             // Center view on midpoint
             const midIdx = Math.floor((startWp + endWp) / 2);
-            panToWP(midIdx);
+            if (center) panToWP(midIdx);
         }
 
         function focusWP(wpIdx) {
             panToWP(wpIdx);
             highlightSegment(Math.max(0, wpIdx - 15), Math.min(waypoints.length - 1, wpIdx + 15),
-                             wpIdx === 0 ? "#22c55e" : "#ef4444", `WP ${wpIdx}`);
+                             wpIdx === 0 ? "#22c55e" : "#ef4444", `WP ${wpIdx}`, false);
         }
 
         function panToWP(wpIdx) {
@@ -465,7 +403,7 @@ html_template = """<!DOCTYPE html>
             panY = targetY - (p.y + 60) * scale;
             renderTrack();
             if (currentHighlight) {
-                highlightSegment(currentHighlight.startWp, currentHighlight.endWp, currentHighlight.color, currentHighlight.label);
+                highlightSegment(currentHighlight.startWp, currentHighlight.endWp, currentHighlight.color, currentHighlight.label, false);
             }
         }
 
@@ -473,15 +411,18 @@ html_template = """<!DOCTYPE html>
             scale *= factor;
             renderTrack();
             if (currentHighlight) {
-                highlightSegment(currentHighlight.startWp, currentHighlight.endWp, currentHighlight.color, currentHighlight.label);
+                highlightSegment(currentHighlight.startWp, currentHighlight.endWp, currentHighlight.color, currentHighlight.label, false);
             }
         }
 
         function resetView() {
-            scale = 2.2;
             const container = document.getElementById('map-container');
-            panX = container.clientWidth / 2;
-            panY = container.clientHeight / 2;
+            const xs = waypoints.map(p => p.x), ys = waypoints.map(p => p.y);
+            const left = Math.min(...xs), right = Math.max(...xs);
+            const top = Math.min(...ys), bottom = Math.max(...ys);
+            scale = 0.82 * Math.min(container.clientWidth / (right - left), container.clientHeight / (bottom - top));
+            panX = container.clientWidth / 2 - ((left + right) / 2 + 20) * scale;
+            panY = container.clientHeight / 2 - ((top + bottom) / 2 + 60) * scale;
             currentHighlight = null;
             highlightRoute.style.display = "none";
             renderTrack();
@@ -501,7 +442,7 @@ html_template = """<!DOCTYPE html>
                 panY = e.clientY - startY;
                 renderTrack();
                 if (currentHighlight) {
-                    highlightSegment(currentHighlight.startWp, currentHighlight.endWp, currentHighlight.color, currentHighlight.label);
+                    highlightSegment(currentHighlight.startWp, currentHighlight.endWp, currentHighlight.color, currentHighlight.label, false);
                 }
             } else {
                 // Find nearest waypoint for tooltip
@@ -555,7 +496,7 @@ html_template = """<!DOCTYPE html>
 """
 
 os.makedirs("图表", exist_ok=True)
-with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
+with open(OUTPUT_HTML, "w", encoding="utf-8", newline="\n") as f:
     f.write(html_template)
 
 print(f"Generated interactive map HTML at: {OUTPUT_HTML}")

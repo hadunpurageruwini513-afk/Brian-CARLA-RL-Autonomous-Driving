@@ -6,7 +6,6 @@ import json
 import os
 import subprocess
 import sys
-import torch
 
 RUN_DIR = "/root/autodl-tmp/carla-thesis/runs/a_adaptive_kl_seed0_v2"
 METRICS_FILE = os.path.join(RUN_DIR, "episode_metrics.json")
@@ -39,28 +38,28 @@ def main():
     last_record = metrics[-1]
     total_timesteps = last_record["timestep"]
 
-    start0_records = [m for m in metrics if m.get("route_start_replay") is True]
-    max_start0_comp = max((m["route_completion"] for m in start0_records), default=0.0)
-    max_start0_wp = max((m["current_waypoint_index"] for m in start0_records), default=0)
-
-    curriculum_records = [m for m in metrics if not m.get("route_start_replay")]
-    max_curr_wp = max((m["current_waypoint_index"] for m in curriculum_records), default=0)
+    start0_records = [m for m in metrics if m.get("episode_start_waypoint_index") == 0]
+    other_starts = [m for m in metrics if m.get("episode_start_waypoint_index") not in (0, None)]
+    missing = len(metrics) - len(start0_records) - len(other_starts)
+    max_start0_wp = max((m["current_waypoint_index"] for m in start0_records), default="N/A")
+    max_delta = max((m["current_waypoint_index"] - m["episode_start_waypoint_index"]
+                     for m in other_starts), default="N/A")
 
     recent_10 = metrics[-10:]
     recent_rew = sum(m["reward"] for m in recent_10) / len(recent_10)
-    recent_comp = sum(m["route_completion"] for m in recent_10) / len(recent_10)
     reasons = {}
     for m in recent_10:
         r = m.get("termination_reason", "unknown")
         reasons[r] = reasons.get(r, 0) + 1
 
-    print(f"Episodes: {total_episodes} | Timesteps: {total_timesteps:,} / 450,000")
-    print(f"Curriculum Max WP: {max_curr_wp} | Start0 Max WP: {max_start0_wp} (Comp: {max_start0_comp*100:.2f}%)")
-    print(f"Recent 10 Mean Reward: {recent_rew:.2f} | Mean Comp: {recent_comp*100:.2f}% | Reasons: {reasons}")
+    print(f"Episodes: {total_episodes} | Timesteps: {total_timesteps:,}")
+    print(f"Start0 rows: {len(start0_records)}, max WP: {max_start0_wp} | Other starts max delta: {max_delta} | Missing start: {missing}")
+    print(f"Recent {len(recent_10)} Mean Reward: {recent_rew:.2f} | Reasons: {reasons}")
 
     # 3. Best checkpoint
     if os.path.exists(BEST_FILE):
         try:
+            import torch
             ckpt = torch.load(BEST_FILE, map_location="cpu", weights_only=False)
             b_step = ckpt.get("timestep", "N/A")
             b_ep = ckpt.get("episode", "N/A")
@@ -68,7 +67,7 @@ def main():
             b_q = ckpt.get("selection_quality", [])
             print(f"Best.pt -> Step: {b_step} | Episode: {b_ep} | Updates: {b_up}")
             if len(b_q) >= 4:
-                print(f"Best Quality -> SuccRate: {b_q[0]:.2f} | MaxComp: {b_q[1]*100:.2f}% | MeanComp: {b_q[2]*100:.2f}% | MeanRew: {b_q[3]:.2f}")
+                print(f"Training selection window -> Route complete fraction: {b_q[0]:.2f} | MaxComp: {b_q[1]*100:.2f}% | MeanComp: {b_q[2]*100:.2f}% | MeanRew: {b_q[3]:.2f}")
         except Exception as e:
             print(f"Error inspecting best.pt: {e}")
 

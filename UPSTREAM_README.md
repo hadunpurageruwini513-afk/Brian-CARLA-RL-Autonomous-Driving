@@ -1,3 +1,5 @@
+> **Upstream documentation** · Adapted from [Idrees Razak’s original repository](https://github.com/idreesshaikh/Autonomous-Driving-in-Carla-using-Deep-Reinforcement-Learning). The original setup and directory descriptions refer to that project. Its training animations are omitted here. See the [current release notes](docs/history/CARLA_TOWN07_ACADEMIC_AUDIT_REPORT_ZH.md) for the evidence included in this repository.
+
 # <p align="center"> Implementing a Deep Reinforcement Learning Model for Autonomous Driving </p>
 
 Artificial Intelligence (AI) is growing extraordinarily in almost every area of technology, and research into self-driving cars is one of them. In this work, we will take the liberty to utilize state-of-the-art methods to train our agent to drive autonomously using the Deep Reinforcement Learning (DRL) approach. We will use an open-source simulator, [CARLA](http://carla.org/), to conduct our experiment, providing a hyper-realistic urban simulation environment to train our models. We cannot use our raw algorithms in the real world because they come with many risks and moral questions, so we use these simulators to help us test them.
@@ -78,15 +80,6 @@ python continuous_driver.py --exp-name ppo
 ```
 
 This will start training an agent with the default parameters, and checkpoints will be written to `checkpoints/PPO/<town>/` and the other metrics will be logged into `logs/PPO/<town>/`. Same as above, by default we're training on Town07 but we can change it to Town02 with this argument addition `--town Town02`.
-
-### How our Training looks like.
-
-<p align="center"><img width="550" src="https://raw.githubusercontent.com/idreesshaikh/Autonomous-Driving-in-Carla-using-Deep-Reinforcement-Learning/main/info/gifs/town 7.gif"> </p>
-<p align="center">Town 7</p>
-<div>
-</div>
-<p align="center"><img width="550" src="https://raw.githubusercontent.com/idreesshaikh/Autonomous-Driving-in-Carla-using-Deep-Reinforcement-Learning/main/info/gifs/town 2.gif"> </p>
-<p align="center">Town 2</p>
 
 ## Variational AutoEncoder
 
